@@ -1,28 +1,36 @@
-import { Component, OnInit, AfterViewInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ViewportScroller } from '@angular/common';
+import { Component, signal } from '@angular/core';
+import { PROJECT_SLIDERS, ProjectSliderItem } from './gallery-sliders.data';
+import { ProjectSliderComponent } from '../project-slider/project-slider.component';
 
 @Component({
   selector: 'app-gallery',
   standalone: true,
-  imports: [CommonModule,],
-  templateUrl: './gallery.component.html',
-  styleUrls: ['./gallery.component.css']
+  imports: [ProjectSliderComponent],
+  styleUrls: [
+    '../../shared/page-header.css',
+    './gallery.component.css',
+  ],
+  template: `
+    <section class="gallery-page" aria-labelledby="gallery-main-heading">
+      <header class="page-header">
+        <span class="page-eyebrow">Галерея робіт</span>
+        <h1 id="gallery-main-heading" class="page-title">
+          Проєкти та співпраці
+        </h1>
+        <p class="page-subtitle">
+          Обрані кейси, візуальні добірки та приклади реалізованих інтерфейсів і проєктів.
+        </p>
+      </header>
+
+      @for (item of sliders(); track item.id; let isFirst = $first) {
+        <app-project-slider
+          [project]="item"
+          [isFirstProject]="isFirst"
+        />
+      }
+    </section>
+  `,
 })
-export class GalleryComponent implements OnInit, AfterViewInit {
-  private viewportScroller = inject(ViewportScroller);
-
-  ngOnInit(): void {
-    // Примусово скидаємо скрол на самий верх при ініціалізації
-    this.viewportScroller.scrollToPosition([0, 0]);
-    window.scrollTo(0, 0);
-  }
-
-  ngAfterViewInit(): void {
-    // Повторне скидання після повної побудови представлення (на випадок асинхронного завантаження)
-    setTimeout(() => {
-      this.viewportScroller.scrollToPosition([0, 0]);
-      window.scrollTo(0, 0);
-    }, 0);
-  }
+export class GalleryComponent {
+  readonly sliders = signal<ProjectSliderItem[]>(PROJECT_SLIDERS);
 }

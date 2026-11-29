@@ -1,5 +1,5 @@
 /* =====================================
-   VIOLET STUDIO — ABOUT PAGE STYLES (MATCHING BLOG & HOME ARCHITECTURE)
+   VIOLET STUDIO — ABOUT PAGE STYLES
 ===================================== */
 
 :host {
@@ -9,34 +9,42 @@
 
 .about-page {
   width: 100%;
-  padding: 3rem 1.5rem; /* Синхронізовано з відступами блогу */
+  padding: clamp(1.35rem, 3.5vw, 2.75rem) clamp(0.9rem, 3vw, 2rem) clamp(2.5rem, 5vw, 4rem);
 }
 
 .about-container {
-  max-width: 1300px;
+  max-width: 1260px;
   margin: 0 auto;
-  display: flex;
-  align-items: flex-start;
-  gap: clamp(24px, 4vw, 44px);
+}
+
+/* Верхня частина з обтіканням тексту навколо лівої колонки */
+.about-hero {
   width: 100%;
 }
 
-/* Ліва колонка: Фото та геолокація */
+.about-hero::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Ліва колонка: Фото та капсула */
 .about-left-column {
-  flex-shrink: 0;
-  width: clamp(200px, 26vw, 320px);
+  float: left;
+  width: clamp(210px, 25vw, 305px);
+  margin: 0 clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 2.2vw, 1.5rem) 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .about-photo-wrapper {
   width: 100%;
-  border-radius: 20px;
+  border-radius: 22px;
   overflow: hidden;
-  border: 1px solid rgba(226, 197, 245, 0.35);
-  box-shadow: 0 15px 35px rgba(20, 7, 35, 0.4);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(226, 197, 245, 0.42);
+  box-shadow: 0 18px 42px rgba(16, 4, 28, 0.48);
+  background: linear-gradient(160deg, rgba(168, 118, 212, 0.25), rgba(50, 19, 72, 0.45));
 }
 
 .about-photo {
@@ -45,7 +53,7 @@
   aspect-ratio: 3 / 4;
   object-fit: cover;
   display: block;
-  filter: contrast(1.05);
+  filter: contrast(1.04);
 }
 
 .about-badge {
@@ -53,162 +61,344 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(226, 197, 245, 0.2);
-  border-radius: 12px;
-  font-size: 11.5px;
-  letter-spacing: 1.2px;
-  color: #eadcf5;
+  padding: 11px 16px;
+  background: linear-gradient(120deg, rgba(168, 118, 212, 0.36), rgba(84, 39, 122, 0.36));
+  border: 1px solid rgba(226, 197, 245, 0.36);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 24px rgba(18, 5, 31, 0.3);
+  font-size: clamp(11.5px, 1vw, 13.5px);
+  letter-spacing: 0.7px;
+  color: #f5ebff;
+  text-align: center;
 }
 
 .badge-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #d9b5f5;
-  box-shadow: 0 0 6px rgba(217, 181, 245, 0.8);
+  background: #e2c5f5;
+  box-shadow: 0 0 8px rgba(226, 197, 245, 0.9);
+  flex-shrink: 0;
 }
 
-/* Права колонка */
+/* Права та нижня обтічна частина історії (поза картками — вирівнювання праворуч) */
 .about-right-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
   min-width: 0;
+  text-align: right;
 }
 
-.eyebrow {
-  color: #e9d3fa;
-  font-size: 11px;
-  letter-spacing: 3.5px;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-  font-weight: 300;
+/* Доповнення до спільного .page-header на сторінці «Про мене» */
+.about-right-content .page-header {
+  margin-bottom: 1.1rem;
 }
 
-/* Головний заголовок сторінки (в стилі заголовок блогу) */
-.about-right-content h1 {
-  margin: 0 0 1.2rem;
-  font-size: clamp(2rem, 4vw, 2.3rem);
-  line-height: 1.15;
-  letter-spacing: 2.2px;
+.about-right-content .page-title {
+  margin-bottom: 0.55rem;
+  text-shadow: 0 4px 20px rgba(217, 181, 245, 0.22);
+}
+
+.about-subtitle {
+  margin: 0 0 0.9rem;
+  max-width: 620px;
+  font-size: clamp(1.08rem, 2vw, 1.48rem);
+  line-height: 1.35;
+  font-weight: 400;
+  color: #f3e6ff;
+  letter-spacing: 1.1px;
+  text-align: right;
+}
+
+.accent-bar {
+  display: block;
+  width: 68px;
+  height: 4px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b98be0 0%, #e7cdfa 100%);
+  box-shadow: 0 0 12px rgba(185, 139, 224, 0.55);
+}
+
+.about-paragraph {
+  margin: 0 0 1.05rem;
+  font-size: clamp(13.8px, 1.12vw, 15.5px);
+  line-height: 1.68;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: right;
+}
+
+.about-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.about-paragraph strong,
+.secret-highlight strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Скляна картка-цитата (внутрішній текст — ліворуч) */
+.about-quote-box {
+  margin: 0.35rem 0 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 1.6rem);
+  padding: clamp(1rem, 2vw, 1.35rem) clamp(1.15rem, 2.4vw, 1.75rem);
+  border-radius: 24px;
+  background: linear-gradient(
+    90deg,
+    rgba(182, 132, 224, 0.36) 0%,
+    rgba(138, 86, 182, 0.32) 48%,
+    rgba(92, 46, 132, 0.36) 100%
+  );
+  border: 1px solid rgba(232, 206, 252, 0.42);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 36px rgba(16, 4, 28, 0.34);
+  text-align: left;
+}
+
+.quote-left {
+  flex: 0 1 42%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.quote-marks {
+  font-size: clamp(2.4rem, 4vw, 3.3rem);
+  line-height: 0.82;
+  font-weight: 700;
+  color: #e8cdfa;
+  flex-shrink: 0;
+}
+
+.quote-main {
+  margin: 0;
+  font-size: clamp(1.08rem, 1.85vw, 1.42rem);
+  line-height: 1.28;
+  font-style: italic;
   font-weight: 600;
   color: #ffffff;
+  text-align: left;
 }
 
-/* =====================================
-   БІОГРАФІЯ ТА ТИПОГРАФІКА (ПРЯМІ clamp — ЯК У БЛОЗІ)
-===================================== */
+.quote-divider {
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(
+    180deg,
+    rgba(232, 206, 252, 0.12),
+    rgba(232, 206, 252, 0.52),
+    rgba(232, 206, 252, 0.12)
+  );
+  flex-shrink: 0;
+}
 
-.about-bio-text {
+.quote-side {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(12.8px, 1.05vw, 14.2px);
+  line-height: 1.55;
+  font-style: italic;
+  color: rgba(248, 242, 255, 0.94);
+  text-align: left;
+}
+
+/* Нижні широкі блоки-картки для двох секретів */
+.secrets-stack {
+  clear: both;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 1.2rem;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: clamp(13.5px, 1.1vw, 15px);
-  line-height: 1.7;
-  letter-spacing: 0.9px;
-  margin-bottom: 0;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+  gap: clamp(1.1rem, 2.2vw, 1.55rem);
 }
 
-.about-bio-text p {
+.secret-banner {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.1rem, 2.5vw, 1.85rem);
+  padding: clamp(1.2rem, 2.4vw, 1.8rem) clamp(1.2rem, 2.6vw, 2.15rem);
+  border-radius: 26px;
+  background: linear-gradient(
+    90deg,
+    rgba(176, 126, 218, 0.34) 0%,
+    rgba(126, 74, 170, 0.3) 50%,
+    rgba(84, 41, 122, 0.36) 100%
+  );
+  border: 1px solid rgba(232, 206, 252, 0.38);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(16, 4, 28, 0.35);
+}
+
+.secret-icon-box {
+  flex-shrink: 0;
+  width: clamp(86px, 9.5vw, 108px);
+  height: clamp(86px, 9.5vw, 108px);
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(155deg, rgba(235, 210, 255, 0.24), rgba(92, 46, 132, 0.36));
+  border: 1px solid rgba(232, 206, 252, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.secret-divider {
+  width: 1px;
+  align-self: stretch;
+  background: linear-gradient(
+    180deg,
+    rgba(232, 206, 252, 0.12),
+    rgba(232, 206, 252, 0.52),
+    rgba(232, 206, 252, 0.12)
+  );
+  flex-shrink: 0;
+}
+
+/* Текст усередині карток — вирівнювання ліворуч */
+.secret-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.secret-content h3 {
   margin: 0;
-}
-
-/* Вступний абзац (Lead) */
-.lead-text {
-  font-size: clamp(15px, 1.35vw, 18px); 
-  line-height: 1.6;
-  color: #fcf8ff;
-  letter-spacing: 1px;
-}
-
-/* Ключові слова (CLO 3D тощо) — власний адаптивний clamp */
-.about-bio-text strong {
-  color: #ffffff;
-  font-size: clamp(14px, 1.15vw, 16px);
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-shadow: 0 0 10px rgba(217, 181, 245, 0.25);
-}
-
-.lead-text strong {
-  font-size: clamp(15.5px, 1.4vw, 19px);
+  font-size: clamp(1.22rem, 2.15vw, 1.62rem);
+  line-height: 1.25;
   font-weight: 700;
   color: #ffffff;
-  text-shadow: 0 0 12px rgba(217, 181, 245, 0.35);
+  letter-spacing: 0.35px;
+  text-align: left;
 }
 
-/* Підзаголовок h3 (Технологічний стек та навички) */
-.about-bio-text h3 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: clamp(1.2rem, 2.2vw, 1.5rem); 
-  font-weight: 500;
-  color: #ffffff;
-  letter-spacing: 1.5px;
+.secret-content p {
+  margin: 0;
+  font-size: clamp(13.5px, 1.1vw, 15px);
+  line-height: 1.66;
+  color: rgba(255, 255, 255, 0.89);
+  text-align: left;
 }
 
+.secret-highlight {
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(232, 206, 252, 0.22);
+  color: #faf4ff;
+  text-align: left;
+}
 
 /* =====================================
-   АДАПТИВНІ ДІАПАЗОНИ (ПЛАНШЕТНИЙ НАХЛЬОСТ 599px — 1100px)
+   ПЛАНШЕТИ ТА СЕРЕДНІ ЕКРАНИ (<= 980px)
 ===================================== */
-
-@media (min-width: 599px) and (max-width: 1100px) {
-  .about-container {
-    display: block;
+@media (max-width: 980px) {
+  .about-quote-box {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
   }
 
-  .about-container::after {
-    content: "";
-    display: table;
-    clear: both;
+  .quote-left {
+    flex: none;
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .quote-main,
+  .quote-side {
+    text-align: left;
+  }
+
+  .quote-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(232, 206, 252, 0.12),
+      rgba(232, 206, 252, 0.52),
+      rgba(232, 206, 252, 0.12)
+    );
+  }
+}
+
+/* =====================================
+   СМАРТФОНИ (<= 640px)
+===================================== */
+@media (max-width: 640px) {
+  .about-page {
+    padding: 1.25rem 0.85rem 2.5rem;
   }
 
   .about-left-column {
-    float: left;
-    width: 220px;
-    margin: 0 24px 14px 0;
+    float: none;
+    width: min(260px, 100%);
+    margin: 0 auto 1.25rem;
   }
 
   .about-right-content,
-  .about-bio-text {
-    display: block;
+  .about-subtitle,
+  .about-paragraph {
     text-align: right;
+  }
+
+  .about-quote-box,
+  .quote-left,
+  .quote-main,
+  .quote-side,
+  .secret-content,
+  .secret-content h3,
+  .secret-content p,
+  .secret-highlight {
+    text-align: left;
+  }
+
+  .about-quote-box,
+  .secret-banner {
+    border-radius: 20px;
+    padding: 1rem;
+  }
+
+  .secret-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .secret-icon-box {
+    width: 74px;
+    height: 74px;
+    border-radius: 16px;
+  }
+
+  .secret-icon-box svg {
+    width: 58px;
+    height: 58px;
+  }
+
+  .secret-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(232, 206, 252, 0.12),
+      rgba(232, 206, 252, 0.52),
+      rgba(232, 206, 252, 0.12)
+    );
   }
 }
 
-
 /* =====================================
-   МОБІЛЬНИЙ АДАПТИВ (<= 598px)
+   ГОРИЗОНТАЛЬНА ОРІЄНТАЦІЯ НА НИЗЬКИХ ЕКРАНАХ
 ===================================== */
-@media (max-width: 598px) {
-  .about-page {
-    padding: 1.5rem 1rem;
-  }
-
-  .about-container {
-    flex-direction: column;
-    align-items: center;
-    display: flex;
-  }
-
+@media (max-height: 520px) and (orientation: landscape) {
   .about-left-column {
-    width: 100%;
-    max-width: 280px;
-    margin: 0 auto;
-    float: none;
-  }
-
-  .about-right-content {
-    width: 100%;
-    align-items: flex-end;
-    text-align: right;
-    margin-top: 1.2rem;
+    float: left;
+    width: min(210px, 30vw);
+    margin: 0 1.25rem 0.85rem 0;
   }
 }

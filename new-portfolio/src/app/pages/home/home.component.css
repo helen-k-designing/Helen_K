@@ -46,6 +46,7 @@
   letter-spacing: 2.5px;
   font-weight: 600;
   color: #ffffff;
+  text-align: right;
 }
 
 .hero-right-content h2 {
@@ -55,6 +56,7 @@
   line-height: 1.7;
   letter-spacing: 1.5px;
   margin: 0;
+  text-align: right;
 }
 
 /* =====================================
@@ -78,6 +80,7 @@
   text-decoration: none;
   color: inherit;
   border-radius: 14px;
+  text-align: left;
 }
 
 .services > a:focus,
@@ -112,6 +115,7 @@
   background: rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  text-align: left;
   transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -120,6 +124,7 @@
   align-items: center;
   gap: 14px;
   min-width: 0;
+  text-align: left;
 }
 
 .service-card h2 {
@@ -128,6 +133,7 @@
   font-weight: 500;
   letter-spacing: 1.5px;
   color: #ffffff;
+  text-align: left;
 }
 
 .service-card p {
@@ -137,6 +143,7 @@
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 1.1px;
+  text-align: left;
 }
 
 .service-icon {
@@ -169,6 +176,7 @@
 
 .projects {
   margin-top: 15px;
+  text-align: left;
 }
 
 .eyebrow {
@@ -177,6 +185,7 @@
   letter-spacing: 4px;
   text-transform: uppercase;
   margin-bottom: 2px;
+  text-align: left;
 }
 
 .section-heading {
@@ -184,6 +193,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
+  text-align: left;
 }
 
 .section-heading h2 {
@@ -192,6 +202,7 @@
   font-size: 20px;
   font-weight: 400;
   letter-spacing: 1.8px;
+  text-align: left;
 }
 
 .section-heading a {
@@ -213,6 +224,7 @@
 .project-card {
   display: flex;
   align-items: flex-end;
+  justify-content: flex-start;
   height: 130px;
   padding: 14px;
   border-radius: 12px;
@@ -220,6 +232,7 @@
   color: #ffffff;
   font-size: 15px;
   letter-spacing: 1.5px;
+  text-align: left;
   cursor: pointer;
   transition: transform 0.3s ease;
 }
@@ -333,11 +346,10 @@
 ===================================== */
 @media (max-width: 576px) {
   .hero-split {
-    display: block; /* Вимикаємо flex, щоб текст міг обтікати логотип знизу */
+    display: block;
     padding: 2px 0 8px;
   }
 
-  /* Очищення потоку після float, щоб блок послуг не наїжджав на логотип */
   .hero-split::after {
     content: "";
     display: table;
@@ -346,7 +358,7 @@
 
   .hero-left-column {
     float: left;
-    margin: 0 12px 4px 0; /* Відступ від логотипа до тексту праворуч і знизу */
+    margin: 0 12px 4px 0;
   }
 
   .hero-logo-img-wrapper {
@@ -358,7 +370,7 @@
   }
 
   .hero-right-content {
-    display: block; /* Дозволяємо тексту затікати під логотип */
+    display: block;
     text-align: right;
   }
 

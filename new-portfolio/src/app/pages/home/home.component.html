@@ -1,5 +1,4 @@
-
-  <!-- HERO SECTION -->
+<!-- HERO SECTION -->
   <section class="hero-split" id="about">
     <!-- Ліва колонка: тільки логотип -->
     <div class="hero-left-column">
@@ -12,7 +11,7 @@
     <div class="hero-right-content">
       <h1>
         Код, що<br />
-        втілює естетику.<br /> 
+        втілює естетику.<br />
       </h1>
 
       <h2>
@@ -34,44 +33,44 @@
 
   <!-- SERVICES SECTION -->
   <section class="services" id="services">
-   <a [routerLink]="['/blog', 1]" class="home-card">
-  <article class="service-card">
-    <div class="service-card-left">
-      <span class="service-icon">◎</span>
-      <div>
-        <h2>Дизайн</h2>
-        <p>UI / UX & Design Увага до сіток, кольору та композиції...</p>
-      </div>
-    </div>
-    <span class="service-arrow">→</span>
-  </article>
-</a>
+    <a [routerLink]="['/blog', 1]" class="home-card">
+      <article class="service-card">
+        <div class="service-card-left">
+          <span class="service-icon">◎</span>
+          <div>
+            <h2>Дизайн</h2>
+            <p>UI / UX & Design Увага до сіток, кольору та композиції...</p>
+          </div>
+        </div>
+        <span class="service-arrow">→</span>
+      </article>
+    </a>
 
     <a [routerLink]="['/blog', 2]" class="home-card">
-  <article class="service-card">
-    <div class="service-card-left">
-      <span class="service-icon">◎</span>
-      <div>
-          <h2>Frontend-розробка</h2>
-          <p>Адаптивність, Angular, TypeScript, GitHub...</p>
-            </div>
-    </div>
-    <span class="service-arrow">→</span>
-  </article>
-</a>
+      <article class="service-card">
+        <div class="service-card-left">
+          <span class="service-icon">◎</span>
+          <div>
+            <h2>Frontend-розробка</h2>
+            <p>Адаптивність, Angular, TypeScript, GitHub...</p>
+          </div>
+        </div>
+        <span class="service-arrow">→</span>
+      </article>
+    </a>
 
     <a [routerLink]="['/blog', 3]" class="home-card">
-  <article class="service-card">
-    <div class="service-card-left">
-      <span class="service-icon">◎</span>
-      <div>
-          <h2>Архітектура коду</h2>
-          <p>Чиста компонентна структура, типізація...</p>
-         </div>
-    </div>
-    <span class="service-arrow">→</span>
-  </article>
-</a>
+      <article class="service-card">
+        <div class="service-card-left">
+          <span class="service-icon">◎</span>
+          <div>
+            <h2>Архітектура коду</h2>
+            <p>Чиста компонентна структура, типізація...</p>
+          </div>
+        </div>
+        <span class="service-arrow">→</span>
+      </article>
+    </a>
   </section>
 
   <!-- PROJECTS SECTION -->
@@ -95,7 +94,7 @@
       </article>
     </div>
   </section>
-  
+
   @if (isChatOpen()) {
-  <app-chat-modal (close)="isChatOpen.set(false)"></app-chat-modal>
-}
+    <app-chat-modal (close)="isChatOpen.set(false)"></app-chat-modal>
+  }

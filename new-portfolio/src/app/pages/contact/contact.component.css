@@ -13,38 +13,16 @@
   overflow-x: clip;
 }
 
-.contacts-header {
+/* Доповнення до спільного .page-header на сторінці контактів */
+.contacts-page .page-header {
   margin-bottom: 20px;
-  min-width: 0;
 }
 
-.contacts-eyebrow {
-  color: #e9d3fa;
-  font-size: 9px;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  margin: 0 0 4px;
-}
-
-.contacts-header h1 {
-  margin: 0 0 8px;
-  font-size: clamp(22px, 4vw, 38px);
-  line-height: 1.2;
-  letter-spacing: 2px;
-  font-weight: 600;
-  color: #ffffff;
-  overflow-wrap: anywhere;
-}
-
-.contacts-lead {
-  margin: 0;
+.contacts-page .page-subtitle {
   max-width: 680px;
   color: #eadcf5;
   font-size: clamp(13px, 1.35vw, 17px);
-  font-weight: 400;
-  line-height: 1.6;
   letter-spacing: 0.9px;
-  overflow-wrap: anywhere;
 }
 
 /* Сітка за логікою .services (Desktop >= 993px) */
@@ -71,6 +49,7 @@
   background: rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  text-align: left;
   transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -101,10 +80,21 @@
 }
 
 .contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  width: 22px;
+  height: 22px;
   font-size: 20px;
   line-height: 1;
   color: #ffffff;
+}
+
+.contact-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
 }
 
 .contact-service-card h2 {
@@ -113,6 +103,7 @@
   font-weight: 500;
   letter-spacing: 1.5px;
   color: #ffffff;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
@@ -122,6 +113,7 @@
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 1.1px;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
@@ -131,6 +123,7 @@
   font-size: 13.5px;
   line-height: 1.55;
   letter-spacing: 0.6px;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
@@ -207,6 +200,13 @@
   box-shadow: 0 0 0 2px #321348, 0 0 0 4px #d7aaff;
 }
 
+.btn-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+}
+
 /* =====================================
    TABLET ADAPTIVE (577px - 992px)
 ===================================== */
@@ -215,12 +215,7 @@
     padding: 12px 14px 32px;
   }
 
-  .contacts-header h1 {
-    font-size: clamp(22px, 3.6vw, 32px);
-    letter-spacing: 1.5px;
-  }
-
-  .contacts-lead {
+  .contacts-page .page-subtitle {
     font-size: clamp(13px, 1.7vw, 15.5px);
     line-height: 1.5;
     letter-spacing: 0.7px;
@@ -242,7 +237,14 @@
   }
 
   .contact-icon {
+    width: 18px;
+    height: 18px;
     font-size: 17px;
+  }
+
+  .contact-icon svg {
+    width: 17px;
+    height: 17px;
   }
 
   .contact-service-card h2 {
@@ -280,6 +282,11 @@
     font-size: 12px;
     letter-spacing: 0.6px;
   }
+
+  .btn-icon {
+    width: 14px;
+    height: 14px;
+  }
 }
 
 /* =====================================
@@ -290,16 +297,11 @@
     padding: 10px 12px 28px;
   }
 
-  .contacts-header {
+  .contacts-page .page-header {
     margin-bottom: 14px;
   }
 
-  .contacts-header h1 {
-    font-size: clamp(20px, 5.2vw, 26px);
-    letter-spacing: 1.4px;
-  }
-
-  .contacts-lead {
+  .contacts-page .page-subtitle {
     font-size: 13px;
     line-height: 1.5;
     letter-spacing: 0.6px;
@@ -322,7 +324,14 @@
   }
 
   .contact-icon {
+    width: 20px;
+    height: 20px;
     font-size: 18px;
+  }
+
+  .contact-icon svg {
+    width: 18px;
+    height: 18px;
   }
 
   .contact-service-card h2 {
@@ -353,6 +362,11 @@
     font-size: 12.5px;
     letter-spacing: 0.7px;
   }
+
+  .btn-icon {
+    width: 14px;
+    height: 14px;
+  }
 }
 
 /* =====================================
@@ -364,7 +378,7 @@
     padding-bottom: 24px;
   }
 
-  .contacts-header {
+  .contacts-page .page-header {
     margin-bottom: 14px;
   }
 
@@ -388,12 +402,7 @@
     padding: 8px 10px 24px;
   }
 
-  .contacts-header h1 {
-    font-size: 17px;
-    letter-spacing: 1px;
-  }
-
-  .contacts-lead {
+  .contacts-page .page-subtitle {
     font-size: 12px;
     line-height: 1.45;
     letter-spacing: 0.5px;
@@ -425,62 +434,5 @@
 
   .contact-link:not(.contact-actions .contact-link) {
     width: 100%;
-  }
-}
-
-.contact-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  color: #ffffff;
-}
-
-.contact-icon svg {
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-.btn-icon {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  display: block;
-}
-
-@media (min-width: 577px) and (max-width: 992px) {
-  .contact-icon {
-    width: 18px;
-    height: 18px;
-  }
-
-  .contact-icon svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  .btn-icon {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-@media (max-width: 576px) {
-  .contact-icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .contact-icon svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .btn-icon {
-    width: 14px;
-    height: 14px;
   }
 }

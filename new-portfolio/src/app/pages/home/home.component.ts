@@ -2,12 +2,16 @@ import { Component, OnInit, AfterViewInit, inject, signal } from '@angular/core'
 import { CommonModule, ViewportScroller } from '@angular/common';
 import { ChatModalComponent } from '../../chat-modal/chat-modal.component';
 import { RouterLink } from '@angular/router';
+
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, ChatModalComponent, RouterLink],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css']
+  styleUrls: [
+    '../../shared/page-header.css',
+    './home.component.css',
+  ],
 })
 export class HomeComponent implements OnInit, AfterViewInit {
   private viewportScroller = inject(ViewportScroller);

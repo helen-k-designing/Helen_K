@@ -1,13 +1,15 @@
 import { Component, OnInit, AfterViewInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ViewportScroller } from '@angular/common';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule,],
+  imports: [],
   templateUrl: './contact.component.html',
-  styleUrls: ['./contact.component.css']
+  styleUrls: [
+    '../../shared/page-header.css',
+    './contact.component.css',
+  ],
 })
 export class ContactComponent implements OnInit, AfterViewInit {
   private viewportScroller = inject(ViewportScroller);

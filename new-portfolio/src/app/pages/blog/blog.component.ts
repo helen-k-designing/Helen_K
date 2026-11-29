@@ -1,4 +1,4 @@
-import { Component, computed, signal, OnInit, inject, } from '@angular/core';
+import { Component, computed, signal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ViewportScroller } from '@angular/common';
@@ -11,7 +11,10 @@ import { PostCommentsComponent } from './comments/post-comments/post-comments';
   standalone: true,
   imports: [CommonModule, FormsModule, PostCommentsComponent],
   templateUrl: './blog.component.html',
-  styleUrls: ['./blog.component.css']
+  styleUrls: [
+    '../../shared/page-header.css',
+    './blog.component.css',
+  ],
 })
 export class BlogComponent implements OnInit {
   private viewportScroller = inject(ViewportScroller);
@@ -25,7 +28,7 @@ export class BlogComponent implements OnInit {
     { id: 'all', label: 'Усі дописи' },
     { id: 'frontend', label: 'Frontend' },
     { id: 'design', label: 'Дизайн та UI' },
-    { id: 'career', label: 'Кар’єрний шлях' }
+    { id: 'career', label: 'Кар’єрний шлях' },
   ];
 
   ngOnInit(): void {
@@ -38,7 +41,7 @@ export class BlogComponent implements OnInit {
     const category = this.selectedCategory();
     const query = this.searchQuery().toLowerCase().trim();
 
-    return this.posts().filter(post => {
+    return this.posts().filter((post) => {
       const matchesCategory = category === 'all' || post.category === category;
       const matchesSearch =
         !query ||
