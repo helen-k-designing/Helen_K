@@ -1,12 +1,33 @@
-import { Component, OnInit, AfterViewInit, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  HostListener,
+  inject,
+  signal,
+  computed,
+} from '@angular/core';
 import { CommonModule, ViewportScroller } from '@angular/common';
-import { ChatModalComponent } from '../../chat-modal/chat-modal.component';
 import { RouterLink } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ChatModalComponent } from '../../chat-modal/chat-modal.component';
+import { PROJECT_SLIDERS, ProjectSliderItem } from '../gallery/gallery-sliders.data';
+
+type SlideMediaType = 'image' | 'video' | 'youtube';
+
+interface FlexibleSlide {
+  type?: string;
+  src?: string;
+  thumb?: string;
+  poster?: string;
+  alt?: string;
+  title?: string;
+}
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, ChatModalComponent, RouterLink],
+  imports: [CommonModule, RouterLink, ChatModalComponent],
   templateUrl: './home.component.html',
   styleUrls: [
     '../../shared/page-header.css',
@@ -15,19 +36,159 @@ import { RouterLink } from '@angular/router';
 })
 export class HomeComponent implements OnInit, AfterViewInit {
   private viewportScroller = inject(ViewportScroller);
+  private sanitizer = inject(DomSanitizer);
+
   isChatOpen = signal(false);
+  readonly sliders = signal<ProjectSliderItem[]>(PROJECT_SLIDERS);
+  readonly recentProjects = computed(() => this.sliders().slice(0, 3));
+
+  readonly activeProject = signal<ProjectSliderItem | null>(null);
+  readonly activeSlideIndex = signal<number>(0);
+
+  readonly activeSlides = computed<FlexibleSlide[]>(() => {
+    const proj = this.activeProject() as
+      | (ProjectSliderItem & { slides?: FlexibleSlide[]; items?: FlexibleSlide[] })
+      | null;
+    if (!proj) return [];
+    return proj.slides ?? proj.items ?? [];
+  });
+
+  readonly currentModalSlide = computed<FlexibleSlide | null>(() => {
+    const list = this.activeSlides();
+    if (!list.length) return null;
+    const idx = Math.max(0, Math.min(this.activeSlideIndex(), list.length - 1));
+    return list[idx];
+  });
+
+  readonly currentSlideMediaType = computed<SlideMediaType>(() => {
+    const slide = this.currentModalSlide();
+    if (!slide) return 'image';
+    return this.detectMediaType(slide);
+  });
+
+  readonly safeYoutubeUrl = computed<SafeResourceUrl | null>(() => {
+    const slide = this.currentModalSlide();
+    if (!slide || this.detectMediaType(slide) !== 'youtube') return null;
+
+    const rawUrl = slide.src || '';
+    const embedUrl = this.toYoutubeEmbedUrl(rawUrl);
+    return embedUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl) : null;
+  });
 
   ngOnInit(): void {
-    // Примусово скидаємо скрол на самий верх при ініціалізації
     this.viewportScroller.scrollToPosition([0, 0]);
     window.scrollTo(0, 0);
   }
 
   ngAfterViewInit(): void {
-    // Повторне скидання після повної побудови представлення (на випадок асинхронного завантаження)
     setTimeout(() => {
       this.viewportScroller.scrollToPosition([0, 0]);
       window.scrollTo(0, 0);
     }, 0);
+  }
+
+  private detectMediaType(slide: FlexibleSlide): SlideMediaType {
+    const rawType = (slide.type || '').toLowerCase();
+    const src = (slide.src || '').toLowerCase();
+
+    if (
+      rawType === 'youtube' ||
+      src.includes('youtube.com') ||
+      src.includes('youtu.be')
+    ) {
+      return 'youtube';
+    }
+
+    if (
+      rawType === 'video' ||
+      src.endsWith('.mp4') ||
+      src.endsWith('.webm') ||
+      src.endsWith('.ogg') ||
+      src.endsWith('.mov')
+    ) {
+      return 'video';
+    }
+
+    return 'image';
+  }
+
+  private toYoutubeEmbedUrl(url: string): string | null {
+    if (!url) return null;
+
+    try {
+      const parsed = new URL(url);
+      let videoId = '';
+
+      if (parsed.hostname.includes('youtu.be')) {
+        videoId = parsed.pathname.replace('/', '').split('/')[0];
+      } else if (parsed.hostname.includes('youtube.com')) {
+        if (parsed.pathname.startsWith('/embed/')) {
+          videoId = parsed.pathname.replace('/embed/', '').split('/')[0];
+        } else if (parsed.pathname.startsWith('/shorts/')) {
+          videoId = parsed.pathname.replace('/shorts/', '').split('/')[0];
+        } else {
+          videoId = parsed.searchParams.get('v') || '';
+        }
+      }
+
+      if (!videoId) return null;
+      return `https://www.youtube.com/embed/${videoId}?rel=0`;
+    } catch {
+      return null;
+    }
+  }
+
+  getPreviewUrl(project: ProjectSliderItem): string {
+    const p = project as ProjectSliderItem & {
+      cover?: string;
+      image?: string;
+      thumb?: string;
+      slides?: FlexibleSlide[];
+    };
+    const first = p.slides?.[0];
+    return first?.thumb || first?.poster || first?.src || p.cover || p.image || p.thumb || '';
+  }
+
+  getProjectLabel(project: ProjectSliderItem): string {
+    const p = project as ProjectSliderItem & {
+      title?: string;
+      partner?: string;
+      collaboration?: string;
+      subtitle?: string;
+    };
+    const partner = p.partner || p.collaboration;
+    if (p.title && partner) {
+      return `${p.title} · ${partner}`;
+    }
+    return p.title || partner || p.subtitle || 'Проєкт';
+  }
+
+  openProjectPreview(project: ProjectSliderItem): void {
+    this.activeProject.set(project);
+    this.activeSlideIndex.set(0);
+  }
+
+  closeProjectPreview(): void {
+    this.activeProject.set(null);
+    this.activeSlideIndex.set(0);
+  }
+
+  prevSlide(): void {
+    const total = this.activeSlides().length;
+    if (!total) return;
+    this.activeSlideIndex.update((i) => (i - 1 + total) % total);
+  }
+
+  nextSlide(): void {
+    const total = this.activeSlides().length;
+    if (!total) return;
+    this.activeSlideIndex.update((i) => (i + 1) % total);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.activeProject()) {
+      this.closeProjectPreview();
+    }
   }
 }
