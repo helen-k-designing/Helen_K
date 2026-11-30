@@ -1,7 +1,3 @@
-/* =====================================
-   VIOLET STUDIO — CHAT MODAL STYLES (STABLE MOBILE FIX)
-===================================== */
-
 :host {
   display: block;
   position: fixed;
@@ -146,11 +142,9 @@
   gap: 6px;
 }
 
-/* ЗАХИСТ ВІД БІЛОГО ФОНУ ТА АВТОЗАПОВНЕННЯ */
 .chat-input,
 .chat-textarea {
   width: 100%;
-  background-color: #411f61 !important;
   background: #411f61 !important;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
@@ -183,7 +177,6 @@
 .chat-input:focus,
 .chat-textarea:focus {
   border-color: #d9b5f5;
-  background-color: #4a216e !important;
   background: #4a216e !important;
 }
 
@@ -210,8 +203,6 @@
   max-height: 80px;
   resize: none;
   line-height: 1.4;
-  padding-top: 8px;
-  padding-bottom: 8px;
 }
 
 .message-input-row {
@@ -267,28 +258,4 @@
   height: 15px;
   fill: #ffffff;
   opacity: 0.85;
-}
-
-/* ЗАХИСТ ВІД БУДЬ-ЯКИХ ЗСУВУВ НА МОБІЛЬНИХ */
-@media (max-width: 480px) {
-  .chat-input, 
-  .chat-textarea {
-    font-size: 13px !important;
-    touch-action: manipulation;
-  }
-
-  .chat-backdrop {
-    position: fixed !important;
-    inset: 0 !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 12px !important;
-  }
-
-  .chat-window {
-    width: 100% !important;
-    max-width: 360px !important;
-    max-height: 80vh !important;
-    border-radius: 20px !important;
-  }
 }

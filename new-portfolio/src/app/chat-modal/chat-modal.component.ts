@@ -17,7 +17,10 @@ export interface ChatMessage {
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './chat-modal.component.html',
-  styleUrls: ['./chat-modal.component.css']
+  styleUrls: [
+    './chat-modal.component.css',
+    './chat-modal-mobile.css',
+  ]
 })
 export class ChatModalComponent implements OnInit {
   @Output() close = new EventEmitter<void>();

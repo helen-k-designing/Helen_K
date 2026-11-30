@@ -32,6 +32,8 @@ interface FlexibleSlide {
   styleUrls: [
     '../../shared/page-header.css',
     './home.component.css',
+    './home-projects.css',
+    './home-responsive.css',
   ],
 })
 export class HomeComponent implements OnInit, AfterViewInit {

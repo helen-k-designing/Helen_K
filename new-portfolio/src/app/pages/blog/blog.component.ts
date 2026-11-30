@@ -14,6 +14,7 @@ import { PostCommentsComponent } from './comments/post-comments/post-comments';
   styleUrls: [
     '../../shared/page-header.css',
     './blog.component.css',
+    './blog-responsive.css',
   ],
 })
 export class BlogComponent implements OnInit {

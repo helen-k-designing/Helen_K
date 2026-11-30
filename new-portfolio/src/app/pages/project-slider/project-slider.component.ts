@@ -13,7 +13,10 @@ import { GallerySlide, ProjectSliderItem } from '../gallery/gallery-sliders.data
   selector: 'app-project-slider',
   standalone: true,
   templateUrl: './project-slider.component.html',
-  styleUrl: './project-slider.component.css',
+  styleUrls: [
+    './project-slider.component.css',
+    './project-slider-responsive.css',
+  ],
 })
 export class ProjectSliderComponent {
   private readonly sanitizer = inject(DomSanitizer);

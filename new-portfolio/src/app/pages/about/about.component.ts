@@ -9,6 +9,7 @@ import { ViewportScroller } from '@angular/common';
   styleUrls: [
     '../../shared/page-header.css',
     './about.component.css',
+    './about-responsive.css',
   ],
 })
 export class AboutComponent implements OnInit, AfterViewInit {

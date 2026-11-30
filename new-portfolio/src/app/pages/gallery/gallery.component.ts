@@ -8,7 +8,8 @@ import { ProjectSliderComponent } from '../project-slider/project-slider.compone
   imports: [ProjectSliderComponent],
   styleUrls: [
     '../../shared/page-header.css',
-    './gallery.component.css',
+   './gallery.component.css',
+    './gallery-modal.css',
   ],
   template: `
     <section class="gallery-page" aria-labelledby="gallery-main-heading">
