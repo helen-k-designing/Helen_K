@@ -12,12 +12,12 @@
     <!-- Панель фільтрів і пошуку -->
     <div class="controls-bar">
       <div class="category-pills">
-        @for (cat of categories; track cat.id) {
+        @for (cat of blogService.categories; track cat.id) {
           <button
             type="button"
             class="pill-btn"
-            [class.active]="selectedCategory() === cat.id"
-            (click)="setCategory(cat.id)">
+            [class.active]="blogService.selectedCategory() === cat.id"
+            (click)="blogService.setCategory(cat.id)">
             {{ cat.label }}
           </button>
         }
@@ -28,15 +28,15 @@
           type="text"
           class="search-input"
           placeholder="Пошук за темою або тегом..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)" />
+          [ngModel]="blogService.searchQuery()"
+          (ngModelChange)="blogService.setSearchQuery($event)" />
       </div>
     </div>
 
     <!-- Сітка карток -->
     <div class="posts-grid">
-      @for (post of filteredPosts(); track post.id) {
-        <article class="post-card" (click)="openPost(post)">
+      @for (post of blogService.filteredPosts(); track post.id) {
+        <article class="post-card" (click)="blogService.openPost(post)">
           @if (post.imageUrl) {
             <div class="card-image-wrap">
               <img
@@ -72,17 +72,23 @@
         </article>
       } @empty {
         <div class="empty-state">
-          За вашим запитом дописів не знайдено. Спробуйте змінити фільтр.
+          <p>За вашим запитом дописів не знайдено. Спробуйте змінити фільтр.</p>
+          <button
+            type="button"
+            class="pill-btn"
+            (click)="blogService.resetFilters()">
+            Скинути фільтри
+          </button>
         </div>
       }
     </div>
   </div>
 
   <!-- Модальне вікно для читання статті та коментарів -->
-  @if (activePost(); as post) {
-    <div class="modal-backdrop" (click)="closePost()">
+  @if (blogService.activePost(); as post) {
+    <div class="modal-backdrop" (click)="blogService.closePost()">
       <div class="modal-content" (click)="$event.stopPropagation()">
-        <button type="button" class="close-btn" (click)="closePost()">✕</button>
+        <button type="button" class="close-btn" (click)="blogService.closePost()">✕</button>
 
         <div class="modal-meta">
           <span class="category-badge static">{{ post.categoryLabel }}</span>

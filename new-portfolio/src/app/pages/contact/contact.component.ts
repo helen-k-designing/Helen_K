@@ -1,5 +1,6 @@
 import { Component, OnInit, AfterViewInit, inject } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
+import { SITE_CONTACT_CONFIG } from '../../shared/contact.config';
 
 @Component({
   selector: 'app-contact',
@@ -14,6 +15,12 @@ import { ViewportScroller } from '@angular/common';
 })
 export class ContactComponent implements OnInit, AfterViewInit {
   private viewportScroller = inject(ViewportScroller);
+
+  readonly email = SITE_CONTACT_CONFIG.directContact.email;
+  readonly phoneDisplay = SITE_CONTACT_CONFIG.directContact.phoneDisplay;
+  readonly phoneHref = SITE_CONTACT_CONFIG.directContact.phoneHref;
+  readonly whatsappUrl = SITE_CONTACT_CONFIG.messengers.whatsappUrl;
+  readonly signalUrl = SITE_CONTACT_CONFIG.messengers.signalUrl;
 
   ngOnInit(): void {
     // Примусово скидаємо скрол на самий верх при ініціалізації

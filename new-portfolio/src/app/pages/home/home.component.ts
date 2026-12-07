@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ChatModalComponent } from '../../chat-modal/chat-modal.component';
 import { PROJECT_SLIDERS, ProjectSliderItem } from '../gallery/gallery-sliders.data';
+import { BlogService } from '../blog/blog.service';
 
 type SlideMediaType = 'image' | 'video' | 'youtube';
 
@@ -37,8 +38,9 @@ interface FlexibleSlide {
   ],
 })
 export class HomeComponent implements OnInit, AfterViewInit {
-  private viewportScroller = inject(ViewportScroller);
-  private sanitizer = inject(DomSanitizer);
+  private readonly viewportScroller = inject(ViewportScroller);
+  private readonly sanitizer = inject(DomSanitizer);
+  readonly blogService = inject(BlogService);
 
   isChatOpen = signal(false);
   readonly sliders = signal<ProjectSliderItem[]>(PROJECT_SLIDERS);

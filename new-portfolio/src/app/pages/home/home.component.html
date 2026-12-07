@@ -33,44 +33,32 @@
 
   <!-- SERVICES SECTION -->
   <section class="services" id="services">
-    <a [routerLink]="['/blog', 1]" class="home-card">
-      <article class="service-card">
-        <div class="service-card-left">
-          <span class="service-icon">◎</span>
-          <div>
-            <h2>Дизайн</h2>
-            <p>UI / UX & Design Увага до сіток, кольору та композиції...</p>
+    @for (post of blogService.featuredPosts(); track post.id; let i = $index) {
+      <a [routerLink]="['/blog', post.id]" class="home-card">
+        <article class="service-card">
+          <div class="service-card-left">
+            <span class="service-icon">◎</span>
+            <div>
+              @switch (i) {
+                @case (0) {
+                  <h2>Дизайн</h2>
+                  <p>UI / UX & Design Увага до сіток, кольору та композиції...</p>
+                }
+                @case (1) {
+                  <h2>Frontend-розробка</h2>
+                  <p>Адаптивність, Angular, TypeScript, GitHub...</p>
+                }
+                @default {
+                  <h2>Архітектура коду</h2>
+                  <p>Чиста компонентна структура, типізація...</p>
+                }
+              }
+            </div>
           </div>
-        </div>
-        <span class="service-arrow">→</span>
-      </article>
-    </a>
-
-    <a [routerLink]="['/blog', 2]" class="home-card">
-      <article class="service-card">
-        <div class="service-card-left">
-          <span class="service-icon">◎</span>
-          <div>
-            <h2>Frontend-розробка</h2>
-            <p>Адаптивність, Angular, TypeScript, GitHub...</p>
-          </div>
-        </div>
-        <span class="service-arrow">→</span>
-      </article>
-    </a>
-
-    <a [routerLink]="['/blog', 3]" class="home-card">
-      <article class="service-card">
-        <div class="service-card-left">
-          <span class="service-icon">◎</span>
-          <div>
-            <h2>Архітектура коду</h2>
-            <p>Чиста компонентна структура, типізація...</p>
-          </div>
-        </div>
-        <span class="service-arrow">→</span>
-      </article>
-    </a>
+          <span class="service-arrow">→</span>
+        </article>
+      </a>
+    }
   </section>
 
   <!-- PROJECTS SECTION -->

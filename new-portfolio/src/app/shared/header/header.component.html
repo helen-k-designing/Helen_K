@@ -1,11 +1,6 @@
 <header class="header">
-  <!-- Верхній рядок: Логотип + Кнопка Блог -->
-  <div class="header-top-row">
-    <a routerLink="/" class="logo">PORTFOLIO</a>
+  <a routerLink="/" class="logo">PORTFOLIO</a>
 
-  </div>
-
-  <!-- Нижній рядок: Основна навігація сайту -->
   <nav class="header-nav-row">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Головна</a>
     <a routerLink="/about" routerLinkActive="active">Про мене</a>
@@ -13,8 +8,7 @@
     <a routerLink="/contact" routerLinkActive="active">Контакти</a>
   </nav>
 
-   <button type="button" class="btn btn-light" routerLink="/blog">
-  Блог →
-</button>
-
+  <button type="button" class="btn btn-light header-blog-btn" routerLink="/blog">
+    Блог →
+  </button>
 </header>
