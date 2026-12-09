@@ -20,7 +20,6 @@ export class ContactComponent implements OnInit, AfterViewInit {
   readonly phoneDisplay = SITE_CONTACT_CONFIG.directContact.phoneDisplay;
   readonly phoneHref = SITE_CONTACT_CONFIG.directContact.phoneHref;
   readonly whatsappUrl = SITE_CONTACT_CONFIG.messengers.whatsappUrl;
-  readonly signalUrl = SITE_CONTACT_CONFIG.messengers.signalUrl;
 
   ngOnInit(): void {
     // Примусово скидаємо скрол на самий верх при ініціалізації

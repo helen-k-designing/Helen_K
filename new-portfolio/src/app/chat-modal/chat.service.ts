@@ -28,12 +28,11 @@ export class ChatService {
   readonly showValidationError = signal<boolean>(false);
 
   readonly whatsappUrl = SITE_CONTACT_CONFIG.messengers.whatsappUrl;
-  readonly signalUrl = SITE_CONTACT_CONFIG.messengers.signalUrl;
 
   readonly messages = signal<ChatMessage[]>([
     {
       sender: 'studio',
-      text: 'Привіт! Я на зв’язку. Залиш своє ім’я, імейл та напиши запитання нижче — або переходь одразу у WhatsApp чи Signal.',
+      text: 'Привіт! Я на зв’язку. Залиш своє ім’я, імейл та напиши запитання нижче — або переходь одразу у WhatsApp.',
       time: this.getCurrentTime(),
     },
   ]);

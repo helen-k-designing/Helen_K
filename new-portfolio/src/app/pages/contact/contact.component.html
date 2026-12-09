@@ -31,7 +31,7 @@
       <a [href]="'mailto:' + email" class="contact-link">Написати лист</a>
     </article>
 
-    @if (whatsappUrl || signalUrl) {
+    @if (whatsappUrl) {
       <article class="contact-service-card contact-service-card--featured">
         <div class="contact-card-top">
           <div class="contact-card-left">
@@ -43,12 +43,8 @@
             <div>
               <h2>Месенджери</h2>
               <p class="contact-value">
-                @if (whatsappUrl && signalUrl) {
-                  WhatsApp та Signal
-                } @else if (whatsappUrl) {
+                @if (whatsappUrl) {
                   WhatsApp
-                } @else if (signalUrl) {
-                  Signal
                 }
               </p>
             </div>
@@ -66,16 +62,6 @@
                 <path d="M9.5 9.5c.3-.6.8-.7 1.2-.5l1.2.6c.4.2.5.6.3 1l-.4.8c.5.9 1.2 1.6 2.1 2.1l.8-.4c.4-.2.8-.1 1 .3l.6 1.2c.2.4.1.9-.5 1.2-.8.4-1.9.3-3.1-.4-1.3-.8-2.5-2-3.3-3.3-.7-1.2-.8-2.3-.4-3.1z"></path>
               </svg>
               <span>WhatsApp</span>
-            </a>
-          }
-
-          @if (signalUrl) {
-            <a [href]="signalUrl" target="_blank" rel="noopener noreferrer" class="contact-link">
-              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3a9 9 0 0 0-7.75 13.55L3 21l4.65-1.25A9 9 0 1 0 12 3z"></path>
-                <circle cx="12" cy="12" r="3.5"></circle>
-              </svg>
-              <span>Signal</span>
             </a>
           }
         </div>
@@ -98,7 +84,7 @@
         <span class="contact-arrow" aria-hidden="true">→</span>
       </div>
 
-      <p class="contact-note">Для дзвінків і живого обговорення проєктів у робочий час (EET).</p>
+      <p class="contact-note">Для дзвінків і живого обговорення проєктів у робочий час.</p>
 
       <a [href]="phoneHref" class="contact-link">Зателефонувати</a>
     </article>

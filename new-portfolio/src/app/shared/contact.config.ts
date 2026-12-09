@@ -22,7 +22,6 @@ export const SITE_CONTACT_CONFIG = {
 
   messengers: {
     whatsappUrl: 'https://wa.me/380634757909',
-    signalUrl: 'https://signal.me/#p/+380634757909',
   },
 
   socials: [
