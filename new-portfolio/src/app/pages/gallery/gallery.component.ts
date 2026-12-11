@@ -15,6 +15,7 @@ import {
     './gallery.component.css',
     '../project-slider/project-slider.component.css',
     '../project-slider/project-slider-responsive.css',
+    '../project-slider/preview-lightbox.css',
   ],
   template: `
     <section class="gallery-page" aria-labelledby="gallery-main-heading">

@@ -13,6 +13,7 @@ import { PostCommentsComponent } from './comments/post-comments/post-comments';
     '../../shared/page-header.css',
     './blog.component.css',
     './blog-responsive.css',
+    './blog-post-modal.css',
   ],
 })
 export class BlogComponent implements OnInit {
