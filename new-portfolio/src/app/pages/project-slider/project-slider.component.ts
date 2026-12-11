@@ -4,10 +4,16 @@ import {
   HostListener,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { GallerySlide, ProjectSliderItem } from '../gallery/gallery-sliders.data';
+
+export interface SliderLightboxRequest {
+  project: ProjectSliderItem;
+  index: number;
+}
 
 @Component({
   selector: 'app-project-slider',
@@ -23,10 +29,10 @@ export class ProjectSliderComponent {
 
   readonly project = input.required<ProjectSliderItem>();
   readonly isFirstProject = input<boolean>(false);
+  readonly requestFullscreen = output<SliderLightboxRequest>();
 
   readonly activeIndex = signal<number>(0);
   readonly isHovered = signal<boolean>(false);
-  readonly isFullscreenOpen = signal<boolean>(false);
 
   readonly slides = computed<GallerySlide[]>(() => this.project().slides ?? []);
 
@@ -68,36 +74,19 @@ export class ProjectSliderComponent {
   }
 
   openFullscreen(): void {
-    if (this.currentSlide()) {
-      this.isHovered.set(false);
-      this.isFullscreenOpen.set(true);
-    }
-  }
-
-  closeFullscreen(): void {
-    this.isFullscreenOpen.set(false);
+    if (!this.currentSlide()) return;
+    this.isHovered.set(false);
+    this.requestFullscreen.emit({
+      project: this.project(),
+      index: this.activeIndex(),
+    });
   }
 
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
+    if (!this.isHovered()) return;
     const target = event.target as HTMLElement | null;
     if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-
-    if (this.isFullscreenOpen()) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        this.closeFullscreen();
-      } else if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        this.next();
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        this.prev();
-      }
-      return;
-    }
-
-    if (!this.isHovered()) return;
 
     if (event.key === 'ArrowRight') {
       event.preventDefault();

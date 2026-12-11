@@ -173,119 +173,107 @@
   border: 1px solid rgba(185, 139, 224, 0.45);
 }
 
-/* Повноекранний перегляд */
-.lightbox-backdrop {
+/* Єдиний стиль модального вікна preview-lightbox */
+.preview-lightbox-backdrop {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(20, 7, 35, 0.92);
-  backdrop-filter: blur(12px);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(1rem, 3vw, 2.5rem);
-}
-
-.lightbox-stage {
-  position: relative;
-  max-width: min(92vw, 1280px);
-  max-height: 86dvh;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  background: rgba(18, 5, 29, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.lightbox-image,
-.lightbox-video {
+.preview-lightbox-stage {
+  position: relative;
+  width: min(1000px, 100%);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.preview-lightbox-image,
+.preview-lightbox-video,
+.preview-lightbox-youtube {
   max-width: 100%;
-  max-height: 80dvh;
-  width: auto;
-  height: auto;
+  max-height: 76dvh;
+  border-radius: 14px;
+  display: block;
+  margin: 0 auto;
+  background: #1b0929;
+}
+
+.preview-lightbox-image {
   object-fit: contain;
-  border-radius: clamp(12px, 2vw, 18px);
-  border: 1px solid rgba(185, 139, 224, 0.35);
-  box-shadow: 0 24px 64px rgba(10, 2, 18, 0.75);
-  background: #240c35;
 }
 
-.lightbox-youtube {
-  width: min(88vw, 1120px);
+.preview-lightbox-youtube {
+  width: min(960px, 100%);
   aspect-ratio: 16 / 9;
-  max-height: 80dvh;
-  border: 1px solid rgba(185, 139, 224, 0.35);
-  border-radius: clamp(12px, 2vw, 18px);
-  box-shadow: 0 24px 64px rgba(10, 2, 18, 0.75);
-  background: #240c35;
 }
 
-.lightbox-counter {
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  letter-spacing: 0.8px;
+.preview-lightbox-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.7rem;
+  padding: 0 0.25rem;
+  text-align: left;
+}
+
+.preview-lightbox-title {
+  font-size: clamp(0.95rem, 1.8vw, 1.15rem);
   color: #f6effc;
-  background: rgba(70, 32, 100, 0.75);
-  border: 1px solid rgba(185, 139, 224, 0.35);
+  text-align: left;
 }
 
-.lightbox-close-btn {
+.preview-lightbox-counter {
+  font-size: 0.85rem;
+  color: #eadcf5;
+  flex-shrink: 0;
+}
+
+.preview-lightbox-close {
   position: fixed;
-  top: clamp(0.85rem, 2.5vw, 1.5rem);
-  right: clamp(0.85rem, 2.5vw, 1.5rem);
+  top: 1rem;
+  right: 1rem;
+  left: auto;
   z-index: 10001;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
-  border: 1px solid rgba(185, 139, 224, 0.5);
+  border: 1px solid rgba(185, 139, 224, 0.4);
   background: rgba(70, 32, 100, 0.85);
   color: #f6effc;
-  font-size: 1.65rem;
+  font-size: 1.25rem;
   line-height: 1;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.lightbox-close-btn:hover,
-.lightbox-close-btn:focus-visible {
-  background: #462064;
-  border-color: #b98be0;
-  transform: scale(1.06);
-  outline: none;
-}
-
-.lightbox-nav-btn {
-  position: fixed;
-  top: 50%;
-  transform: translateY(-50%);
+.preview-lightbox-nav {
+  position: relative;
   z-index: 10001;
-  width: clamp(2.5rem, 5vw, 3.25rem);
-  height: clamp(2.5rem, 5vw, 3.25rem);
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
   border-radius: 50%;
-  border: 1px solid rgba(185, 139, 224, 0.45);
-  background: rgba(70, 32, 100, 0.82);
+  border: 1px solid rgba(185, 139, 224, 0.4);
+  background: rgba(70, 32, 100, 0.8);
   color: #f6effc;
-  font-size: clamp(1rem, 2vw, 1.3rem);
-  display: grid;
-  place-items: center;
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.lightbox-prev-btn {
-  left: clamp(0.65rem, 2.5vw, 1.5rem);
-}
-
-.lightbox-next-btn {
-  right: clamp(0.65rem, 2.5vw, 1.5rem);
-}
-
-.lightbox-nav-btn:hover,
-.lightbox-nav-btn:focus-visible {
-  background: #462064;
-  border-color: #b98be0;
-  outline: none;
 }

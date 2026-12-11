@@ -59,20 +59,10 @@
     font-size: 0.55rem;
   }
 
-  .lightbox-nav-btn {
-    top: auto;
-    bottom: 1rem;
-    transform: none;
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
-  .lightbox-prev-btn {
-    left: 1rem;
-  }
-
-  .lightbox-next-btn {
-    right: 1rem;
+  .preview-lightbox-nav {
+    width: 2.15rem;
+    height: 2.15rem;
+    font-size: 0.9rem;
   }
 }
 
@@ -103,4 +93,10 @@
     width: 48px;
     height: 36px;
   }
-}
+
+  .preview-lightbox-image,
+  .preview-lightbox-video,
+  .preview-lightbox-youtube {
+    max-height: 68dvh;
+  }
+} 
