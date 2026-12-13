@@ -24,6 +24,7 @@ import { DeveloperPanelComponent } from './auth/developer-panel.component';
   styleUrls: [
     '../../shared/page-header.css',
     './blog.component.css',
+    './blog-controls-actions.css',
     './blog-responsive.css',
     './blog-post-modal.css',
   ],

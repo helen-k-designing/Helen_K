@@ -42,7 +42,8 @@ const WEEKDAYS_UA = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './user-profile.html',
-  styleUrl: './user-profile.css',
+  styleUrls: ['./user-profile.css',
+    './violet-calendar.css'],
 })
 export class UserProfile {
   readonly authService = inject(AuthService);
