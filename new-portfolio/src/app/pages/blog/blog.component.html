@@ -9,7 +9,7 @@
       </p>
     </header>
 
-    <!-- Панель фільтрів і пошуку -->
+    <!-- Панель фільтрів, пошуку та статусу автентифікації -->
     <div class="controls-bar">
       <div class="category-pills">
         @for (cat of blogService.categories; track cat.id) {
@@ -23,15 +23,56 @@
         }
       </div>
 
-      <div class="search-wrapper">
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Пошук за темою або тегом..."
-          [ngModel]="blogService.searchQuery()"
-          (ngModelChange)="blogService.setSearchQuery($event)" />
+      <div class="controls-right">
+        <div class="search-wrapper">
+          <label class="sr-only" for="blog-search-input"></label>
+          <input
+            id="blog-search-input"
+            name="blogSearch"
+            type="text"
+            class="search-input"
+            placeholder="Пошук за темою або тегом..."
+            [ngModel]="blogService.searchQuery()"
+            (ngModelChange)="blogService.setSearchQuery($event)" />
+        </div>
+
+        <div class="auth-status-bar">
+          @if (authService.currentUser(); as user) {
+            <button
+              type="button"
+              class="user-chip"
+              title="Редагувати профіль"
+              (click)="authService.openProfileModal()">
+              {{ user.name }}
+              @if (user.role === 'admin') {
+                <span class="role-badge">Адмін</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="pill-btn ghost-btn"
+              (click)="authService.logout()">
+              Вийти
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="pill-btn"
+              (click)="authService.openModal('login')">
+              Увійти
+            </button>
+            <button
+              type="button"
+              class="pill-btn active"
+              (click)="authService.openModal('register')">
+              Реєстрація
+            </button>
+          }
+        </div>
       </div>
     </div>
+
+    <app-developer-panel />
 
     <!-- Сітка карток -->
     <div class="posts-grid">
@@ -66,7 +107,19 @@
                   <span class="tag">#{{ tag }}</span>
                 }
               </div>
-              <span class="read-arrow">→</span>
+
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="like-btn"
+                  [class.liked]="blogService.isPostLiked(post.id)"
+                  [attr.aria-label]="'Лайкнути статтю ' + post.title"
+                  (click)="onLikeClick($event, post.id)">
+                  <span class="like-icon">{{ blogService.isPostLiked(post.id) ? '♥' : '♡' }}</span>
+                  <span>{{ post.likes }}</span>
+                </button>
+                <span class="read-arrow">→</span>
+              </div>
             </div>
           </div>
         </article>
@@ -84,35 +137,137 @@
     </div>
   </div>
 
-  <!-- Модальне вікно для читання статті та коментарів -->
+  <!-- Модальне вікно для читання статті, дій адміна та коментарів -->
   @if (blogService.activePost(); as post) {
     <div class="modal-backdrop" (click)="blogService.closePost()">
       <div class="modal-content" (click)="$event.stopPropagation()">
         <button type="button" class="close-btn" (click)="blogService.closePost()">✕</button>
 
-        <div class="modal-meta">
-          <span class="category-badge static">{{ post.categoryLabel }}</span>
-          <span class="meta-text">{{ post.date }} · {{ post.readTime }} читання</span>
+        <div class="modal-top-row">
+          <div class="modal-meta">
+            <span class="category-badge static">{{ post.categoryLabel }}</span>
+            <span class="meta-text">{{ post.date }} · {{ post.readTime }} читання</span>
+          </div>
+
+          <button
+            type="button"
+            class="like-btn"
+            [class.liked]="blogService.isPostLiked(post.id)"
+            (click)="onLikeClick($event, post.id)">
+            <span class="like-icon">{{ blogService.isPostLiked(post.id) ? '♥' : '♡' }}</span>
+            <span>{{ post.likes }}</span>
+          </button>
         </div>
 
-        <h2 class="modal-title">{{ post.title }}</h2>
-
-        @if (post.imageUrl) {
-          <img
-            [src]="post.imageUrl"
-            [alt]="post.title"
-            class="modal-image"
-            loading="eager" />
+        @if (authService.isAdmin() && blogService.editingPostId() !== post.id) {
+          <div class="admin-toolbar">
+            <button
+              type="button"
+              class="admin-btn edit"
+              (click)="beginEdit(post)">
+              Редагувати статтю
+            </button>
+            <button
+              type="button"
+              class="admin-btn delete"
+              (click)="removePost(post.id)">
+              Видалити статтю
+            </button>
+          </div>
         }
 
-        <div class="modal-text">
-          @for (paragraph of post.content; track $index) {
-            <p>{{ paragraph }}</p>
-          }
-        </div>
+        @if (authService.isAdmin() && blogService.editingPostId() === post.id) {
+          <form class="admin-edit-form" (ngSubmit)="saveEdit(post.id)">
+            <h3 class="admin-form-title">Редагування публікації</h3>
 
-        @if (post.codeSnippet) {
-          <pre class="code-block"><code>{{ post.codeSnippet }}</code></pre>
+            <label class="field-label">
+              Заголовок
+              <input
+                type="text"
+                class="field-input"
+                name="editTitle"
+                [ngModel]="editTitle()"
+                (ngModelChange)="editTitle.set($event)"
+                required />
+            </label>
+
+            <label class="field-label">
+              Категорія
+              <select
+                class="field-input"
+                name="editCategory"
+                [ngModel]="editCategory()"
+                (ngModelChange)="editCategory.set($event)">
+                @for (cat of blogService.categories; track cat.id) {
+                  @if (cat.id !== 'all') {
+                    <option [value]="cat.id">{{ cat.label }}</option>
+                  }
+                }
+              </select>
+            </label>
+
+            <label class="field-label">
+              Короткий опис (excerpt)
+              <textarea
+                rows="2"
+                class="field-textarea"
+                name="editExcerpt"
+                [ngModel]="editExcerpt()"
+                (ngModelChange)="editExcerpt.set($event)"
+                required></textarea>
+            </label>
+
+            <label class="field-label">
+              Текст статті (абзаци розділяйте порожнім рядком)
+              <textarea
+                rows="6"
+                class="field-textarea"
+                name="editContent"
+                [ngModel]="editContent()"
+                (ngModelChange)="editContent.set($event)"
+                required></textarea>
+            </label>
+
+            <label class="field-label">
+              Фрагмент коду (необов’язково)
+              <textarea
+                rows="4"
+                class="field-textarea code-input"
+                name="editCodeSnippet"
+                [ngModel]="editCodeSnippet()"
+                (ngModelChange)="editCodeSnippet.set($event)"></textarea>
+            </label>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="pill-btn active">Зберегти зміни</button>
+              <button
+                type="button"
+                class="pill-btn ghost-btn"
+                (click)="blogService.cancelEditPost()">
+                Скасувати
+              </button>
+            </div>
+          </form>
+        } @else {
+          <h2 class="modal-title">{{ post.title }}</h2>
+
+          @if (post.imageUrl) {
+            <img
+              [src]="post.imageUrl"
+              [alt]="post.title"
+              class="modal-image"
+              loading="eager" />
+          }
+
+          <div class="modal-text">
+            @for (paragraph of post.content; track $index) {
+              <p>{{ paragraph }}</p>
+            }
+          </div>
+
+          @if (post.codeSnippet) {
+            <pre class="code-block"><code>{{ post.codeSnippet }}</code></pre>
+          }
         }
 
         <!-- Коментарі до відкритої статті -->
@@ -120,4 +275,10 @@
       </div>
     </div>
   }
+
+  <!-- Окреме модальне вікно входу та реєстрації -->
+  <app-auth-modal />
+
+  <!-- Модальне вікно профілю користувача -->
+  <app-user-profile />
 </section>
