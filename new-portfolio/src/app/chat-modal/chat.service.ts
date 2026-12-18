@@ -38,17 +38,14 @@ export class ChatService {
   ]);
 
   initChat(): void {
-    if (!this.emailJsInitialized) {
-      emailjs.init(SITE_CONTACT_CONFIG.emailjs.publicKey);
+    const publicKey = SITE_CONTACT_CONFIG.emailjs.publicKey;
+    if (!this.emailJsInitialized && publicKey) {
+      emailjs.init(publicKey);
       this.emailJsInitialized = true;
     }
 
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-
-    const savedName = localStorage.getItem(STORAGE_KEYS.userName);
-    const savedContact = localStorage.getItem(STORAGE_KEYS.userContact);
+    const savedName = this.readStorage(STORAGE_KEYS.userName);
+    const savedContact = this.readStorage(STORAGE_KEYS.userContact);
 
     if (savedName) {
       this.userName.set(savedName);
@@ -85,10 +82,8 @@ export class ChatService {
     this.showValidationError.set(false);
     this.isSending.set(true);
 
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(STORAGE_KEYS.userName, name);
-      localStorage.setItem(STORAGE_KEYS.userContact, contact);
-    }
+    this.writeStorage(STORAGE_KEYS.userName, name);
+    this.writeStorage(STORAGE_KEYS.userContact, contact);
 
     this.messages.update((prev) => [
       ...prev,
@@ -104,19 +99,30 @@ export class ChatService {
     this.currentMessage.set('');
     onAfterUpdate?.();
 
+    const { serviceId, templateId, toEmail } = SITE_CONTACT_CONFIG.emailjs;
+    if (!serviceId || !templateId) {
+      this.messages.update((prev) => [
+        ...prev,
+        {
+          sender: 'studio',
+          text: 'Повідомлення додано в чат, але поштова інтеграція ще не налаштована. Можеш написати мені у WhatsApp чи Signal нижче!',
+          time: this.getCurrentTime(),
+        },
+      ]);
+      this.isSending.set(false);
+      onAfterUpdate?.();
+      return;
+    }
+
     const templateParams = {
       from_name: name,
       from_email: contact,
       message: text,
-      to_email: SITE_CONTACT_CONFIG.emailjs.toEmail,
+      to_email: toEmail,
     };
 
     try {
-      await emailjs.send(
-        SITE_CONTACT_CONFIG.emailjs.serviceId,
-        SITE_CONTACT_CONFIG.emailjs.templateId,
-        templateParams
-      );
+      await emailjs.send(serviceId, templateId, templateParams);
 
       this.messages.update((prev) => [
         ...prev,
@@ -144,9 +150,31 @@ export class ChatService {
   }
 
   private getCurrentTime(): string {
-    return new Date().toLocaleTimeString([], {
+    return new Date().toLocaleTimeString('uk-UA', {
       hour: '2-digit',
       minute: '2-digit',
     });
+  }
+
+  private readStorage(key: string): string | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  private writeStorage(key: string, value: string): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ігноруємо помилки сховища
+    }
   }
 }

@@ -14,7 +14,7 @@ import { SITE_CONTACT_CONFIG } from '../../shared/contact.config';
   ],
 })
 export class ContactComponent implements OnInit, AfterViewInit {
-  private viewportScroller = inject(ViewportScroller);
+  private readonly viewportScroller = inject(ViewportScroller);
 
   readonly email = SITE_CONTACT_CONFIG.directContact.email;
   readonly phoneDisplay = SITE_CONTACT_CONFIG.directContact.phoneDisplay;
@@ -22,16 +22,17 @@ export class ContactComponent implements OnInit, AfterViewInit {
   readonly whatsappUrl = SITE_CONTACT_CONFIG.messengers.whatsappUrl;
 
   ngOnInit(): void {
-    // Примусово скидаємо скрол на самий верх при ініціалізації
-    this.viewportScroller.scrollToPosition([0, 0]);
-    window.scrollTo(0, 0);
+    this.scrollToTop();
   }
 
   ngAfterViewInit(): void {
-    // Повторне скидання після повної побудови представлення (на випадок асинхронного завантаження)
-    setTimeout(() => {
-      this.viewportScroller.scrollToPosition([0, 0]);
+    setTimeout(() => this.scrollToTop(), 0);
+  }
+
+  private scrollToTop(): void {
+    this.viewportScroller.scrollToPosition([0, 0]);
+    if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
-    }, 0);
+    }
   }
 }

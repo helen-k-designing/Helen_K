@@ -145,15 +145,15 @@
 .chat-input,
 .chat-textarea {
   width: 100%;
-  background: #411f61 !important;
+  background: #411f61;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
   padding: 8px 12px;
-  color: #ffffff !important;
+  color: #ffffff;
   font-size: 12px;
   letter-spacing: 0.6px;
   outline: none;
-  -webkit-text-fill-color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
 }
 
 .chat-input:-webkit-autofill,
@@ -161,27 +161,27 @@
 .chat-input:-webkit-autofill:focus,
 .chat-input:-webkit-autofill:active,
 .chat-textarea:-webkit-autofill {
-  -webkit-text-fill-color: #ffffff !important;
-  -webkit-box-shadow: 0 0 0 1000px #411f61 inset !important;
-  box-shadow: 0 0 0 1000px #411f61 inset !important;
-  background-color: #411f61 !important;
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #411f61 inset;
+  box-shadow: 0 0 0 1000px #411f61 inset;
+  background-color: #411f61;
   transition: background-color 5000s ease-in-out 0s;
 }
 
 .chat-input::placeholder,
 .chat-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.45) !important;
-  -webkit-text-fill-color: rgba(255, 255, 255, 0.45) !important;
+  color: rgba(255, 255, 255, 0.45);
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.45);
 }
 
 .chat-input:focus,
 .chat-textarea:focus {
   border-color: #d9b5f5;
-  background: #4a216e !important;
+  background: #4a216e;
 }
 
 .chat-input.has-value {
-  background: linear-gradient(135deg, rgba(74, 33, 110, 0.6) 0%, rgba(115, 68, 160, 0.4) 100%);
+  background: linear-gradient(135deg, rgba(74, 33, 110, 0.9) 0%, rgba(115, 68, 160, 0.75) 100%);
   border-color: rgba(217, 181, 245, 0.4);
 }
 

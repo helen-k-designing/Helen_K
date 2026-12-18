@@ -9,6 +9,7 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
+  overflow-y: auto;
   z-index: 1000;
 }
 
@@ -20,6 +21,7 @@
   width: 100%;
   max-height: 85vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 2.5rem;
   position: relative;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
@@ -41,11 +43,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.25s ease;
+  transition: background 0.25s ease, box-shadow 0.2s ease;
 }
 
 .close-btn:hover {
   background: rgba(255, 255, 255, 0.18);
+}
+
+.close-btn:focus-visible {
+  box-shadow: 0 0 0 2px #d7aaff;
 }
 
 .modal-meta {
@@ -184,12 +190,19 @@
   font-size: 13px;
   font-family: inherit;
   outline: none !important;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .field-input:focus,
 .field-textarea:focus {
   border-color: #d7aaff;
   background: rgba(255, 255, 255, 0.1);
+}
+
+.field-input:focus-visible,
+.field-textarea:focus-visible {
+  border-color: #d7aaff;
+  box-shadow: 0 0 0 2px rgba(215, 170, 255, 0.35);
 }
 
 .code-input {

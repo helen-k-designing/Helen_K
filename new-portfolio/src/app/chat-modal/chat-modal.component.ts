@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   EventEmitter,
   Output,
   ViewChild,
@@ -7,7 +8,6 @@ import {
   OnInit,
   inject,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatService } from './chat.service';
 
@@ -16,7 +16,7 @@ export type { ChatMessage } from './chat.service';
 @Component({
   selector: 'app-chat-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './chat-modal.component.html',
   styleUrls: [
     './chat-modal.component.css',
@@ -27,7 +27,19 @@ export class ChatModalComponent implements OnInit {
   @Output() close = new EventEmitter<void>();
   @ViewChild('scrollContainer') private scrollContainer?: ElementRef<HTMLElement>;
 
+  private readonly destroyRef = inject(DestroyRef);
   readonly chatService = inject(ChatService);
+
+  private scrollTimerId: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.scrollTimerId !== null) {
+        clearTimeout(this.scrollTimerId);
+        this.scrollTimerId = null;
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.chatService.initChat();
@@ -42,13 +54,20 @@ export class ChatModalComponent implements OnInit {
   }
 
   private scrollToBottom(): void {
-    setTimeout(() => {
+    if (this.scrollTimerId !== null) {
+      clearTimeout(this.scrollTimerId);
+    }
+
+    this.scrollTimerId = setTimeout(() => {
+      this.scrollTimerId = null;
       try {
         const el = this.scrollContainer?.nativeElement;
         if (el) {
           el.scrollTop = el.scrollHeight;
         }
-      } catch {}
+      } catch {
+        // Ігноруємо помилки прокрутки
+      }
     }, 100);
   }
 }

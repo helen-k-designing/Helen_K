@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Type } from '@angular/core';
 import * as HomeModule from './home.component';
@@ -11,7 +12,8 @@ describe('Home', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: homeComponent ? [homeComponent] : [], 
+      imports: homeComponent ? [homeComponent] : [],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     if (!homeComponent) {

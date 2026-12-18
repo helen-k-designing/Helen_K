@@ -13,6 +13,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ChatModalComponent } from '../../chat-modal/chat-modal.component';
 import { PROJECT_SLIDERS, ProjectSliderItem } from '../gallery/gallery-sliders.data';
 import { BlogService } from '../blog/blog.service';
+import { toSafeYoutubeEmbedUrl } from '../../shared/youtube.util';
 
 type SlideMediaType = 'image' | 'video' | 'youtube';
 
@@ -75,7 +76,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
     if (!slide || this.detectMediaType(slide) !== 'youtube') return null;
 
     const rawUrl = slide.src || '';
-    const embedUrl = this.toYoutubeEmbedUrl(rawUrl);
+    const embedUrl = toSafeYoutubeEmbedUrl(rawUrl, { rel: 0 });
     return embedUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl) : null;
   });
 
@@ -114,32 +115,6 @@ export class HomeComponent implements OnInit, AfterViewInit {
     }
 
     return 'image';
-  }
-
-  private toYoutubeEmbedUrl(url: string): string | null {
-    if (!url) return null;
-
-    try {
-      const parsed = new URL(url);
-      let videoId = '';
-
-      if (parsed.hostname.includes('youtu.be')) {
-        videoId = parsed.pathname.replace('/', '').split('/')[0];
-      } else if (parsed.hostname.includes('youtube.com')) {
-        if (parsed.pathname.startsWith('/embed/')) {
-          videoId = parsed.pathname.replace('/embed/', '').split('/')[0];
-        } else if (parsed.pathname.startsWith('/shorts/')) {
-          videoId = parsed.pathname.replace('/shorts/', '').split('/')[0];
-        } else {
-          videoId = parsed.searchParams.get('v') || '';
-        }
-      }
-
-      if (!videoId) return null;
-      return `https://www.youtube.com/embed/${videoId}?rel=0`;
-    } catch {
-      return null;
-    }
   }
 
   getPreviewUrl(project: ProjectSliderItem): string {

@@ -1,10 +1,11 @@
-import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { GallerySlide, PROJECT_SLIDERS, ProjectSliderItem } from './gallery-sliders.data';
 import {
   ProjectSliderComponent,
   SliderLightboxRequest,
 } from '../project-slider/project-slider.component';
+import { toSafeYoutubeEmbedUrl } from '../../shared/youtube.util';
 
 @Component({
   selector: 'app-gallery',
@@ -71,7 +72,7 @@ import {
                   <iframe
                     class="preview-lightbox-youtube"
                     [src]="url"
-                    [title]="slide.alt"
+                    [title]="slide.alt || proj.title || 'YouTube відео'"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowfullscreen>
                   </iframe>
@@ -123,10 +124,20 @@ import {
 })
 export class GalleryComponent {
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly sliders = signal<ProjectSliderItem[]>(PROJECT_SLIDERS);
   readonly lightboxProject = signal<ProjectSliderItem | null>(null);
   readonly lightboxIndex = signal<number>(0);
+
+  private previousBodyOverflow: string | null = null;
+  private isBodyScrollLocked = false;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.unlockBodyScroll();
+    });
+  }
 
   readonly lightboxSlides = computed<GallerySlide[]>(() => this.lightboxProject()?.slides ?? []);
 
@@ -150,17 +161,20 @@ export class GalleryComponent {
   readonly safeLightboxYoutubeUrl = computed<SafeResourceUrl | null>(() => {
     const slide = this.currentLightboxSlide();
     if (!slide || this.currentLightboxMediaType() !== 'youtube') return null;
-    return this.sanitizer.bypassSecurityTrustResourceUrl(slide.src);
+    const embedUrl = toSafeYoutubeEmbedUrl(slide.src);
+    return embedUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl) : null;
   });
 
   openLightbox(event: SliderLightboxRequest): void {
     this.lightboxProject.set(event.project);
     this.lightboxIndex.set(event.index);
+    this.lockBodyScroll();
   }
 
   closeLightbox(): void {
     this.lightboxProject.set(null);
     this.lightboxIndex.set(0);
+    this.unlockBodyScroll();
   }
 
   selectLightboxSlide(index: number): void {
@@ -193,5 +207,23 @@ export class GalleryComponent {
       event.preventDefault();
       this.prevLightbox();
     }
+  }
+
+  private lockBodyScroll(): void {
+    if (typeof document === 'undefined' || this.isBodyScrollLocked) {
+      return;
+    }
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    this.isBodyScrollLocked = true;
+  }
+
+  private unlockBodyScroll(): void {
+    if (typeof document === 'undefined' || !this.isBodyScrollLocked) {
+      return;
+    }
+    document.body.style.overflow = this.previousBodyOverflow ?? '';
+    this.previousBodyOverflow = null;
+    this.isBodyScrollLocked = false;
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, ViewportScroller } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BlogService } from './blog.service';
@@ -31,10 +31,9 @@ import { DeveloperPanelComponent } from './auth/developer-panel.component';
 })
 export class BlogComponent implements OnInit {
   private readonly viewportScroller = inject(ViewportScroller);
+  private readonly destroyRef = inject(DestroyRef);
   readonly blogService = inject(BlogService);
   readonly authService = inject(AuthService);
-
-  
 
   // Локальний стан форми редагування поста для адміна
   readonly editTitle = signal('');
@@ -42,6 +41,14 @@ export class BlogComponent implements OnInit {
   readonly editCategory = signal<string>('frontend');
   readonly editContent = signal('');
   readonly editCodeSnippet = signal('');
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.blogService.activePost() !== null) {
+        this.blogService.closePost();
+      }
+    });
+  }
 
   ngOnInit(): void {
     // Гарантуємо, що при відкритті сторінки блогу скрол зверху

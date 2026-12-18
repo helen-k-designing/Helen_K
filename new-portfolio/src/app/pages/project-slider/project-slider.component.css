@@ -45,6 +45,8 @@
 
 .main-photo,
 .main-video {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   max-width: 100%;
@@ -64,6 +66,8 @@
 }
 
 .main-youtube {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   border: 0;
@@ -90,12 +94,18 @@
   transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.expand-btn:hover,
+.expand-btn:hover {
+  background: #462064;
+  border-color: #b98be0;
+  transform: scale(1.06);
+}
+
 .expand-btn:focus-visible {
   background: #462064;
   border-color: #b98be0;
   transform: scale(1.06);
-  outline: none;
+  outline: 2px solid #d5b4f3;
+  outline-offset: 2px;
 }
 
 .nav-btn {
@@ -113,12 +123,18 @@
   transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.nav-btn:hover,
+.nav-btn:hover {
+  background: #462064;
+  border-color: #b98be0;
+  transform: scale(1.06);
+}
+
 .nav-btn:focus-visible {
   background: #462064;
   border-color: #b98be0;
   transform: scale(1.06);
-  outline: none;
+  outline: 2px solid #d5b4f3;
+  outline-offset: 2px;
 }
 
 .thumbnails-list {
@@ -141,12 +157,18 @@
   opacity: 0.78;
 }
 
-.thumb-btn:hover,
+.thumb-btn:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  border-color: rgba(185, 139, 224, 0.55);
+}
+
 .thumb-btn:focus-visible {
   opacity: 1;
   transform: translateY(-2px);
   border-color: rgba(185, 139, 224, 0.55);
-  outline: none;
+  outline: 2px solid #d5b4f3;
+  outline-offset: 2px;
 }
 
 .thumb-btn.active {

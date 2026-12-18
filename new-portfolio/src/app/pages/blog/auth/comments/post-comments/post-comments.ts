@@ -1,30 +1,26 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BlogComment } from '../../../blog.model';
 import { AuthService } from '../../../auth/auth.service';
-
-const COMMENTS_STORAGE_KEY = 'helen_k_blog_comments_v1';
+import { CommentsService } from '../comments.service';
 
 @Component({
   selector: 'app-post-comments',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './post-comments.html',
   styleUrl: './post-comments.css',
 })
 export class PostCommentsComponent {
   readonly postId = input.required<number | string>();
   readonly authService = inject(AuthService);
-
-  private readonly allComments = signal<BlogComment[]>(this.loadComments());
+  private readonly commentsService = inject(CommentsService);
 
   readonly commentText = signal('');
   readonly errorMessage = signal<string | null>(null);
   readonly submittedNotice = signal(false);
 
   readonly comments = computed(() =>
-    this.allComments().filter((c) => String(c.postId) === String(this.postId()))
+    this.commentsService.commentsForPost(this.postId())()
   );
 
   onSubmit(): void {
@@ -43,20 +39,20 @@ export class PostCommentsComponent {
       return;
     }
 
-  const nextComment: BlogComment = {
-  id: `cmt_${Date.now()}`,
-  postId: this.postId(),
-  authorName: user.name,
-  authorRole: user.role,
-  text,
-  createdAt: new Date().toISOString(),
-};
+    const added = this.commentsService.addComment(
+      this.postId(),
+      user.name,
+      text,
+      user.role
+    );
 
-    const updated = [nextComment, ...this.allComments()];
-    this.allComments.set(updated);
+    if (!added) {
+      this.errorMessage.set('Не вдалося опублікувати коментар.');
+      return;
+    }
+
     this.commentText.set('');
     this.submittedNotice.set(true);
-    this.persistComments(updated);
   }
 
   formatRelativeTime(isoString: string): string {
@@ -95,29 +91,5 @@ export class PostCommentsComponent {
       hour: '2-digit',
       minute: '2-digit',
     }).format(date);
-  }
-
-  private loadComments(): BlogComment[] {
-    if (typeof localStorage === 'undefined') {
-      return [];
-    }
-    try {
-      const raw = localStorage.getItem(COMMENTS_STORAGE_KEY);
-      const parsed = raw ? (JSON.parse(raw) as BlogComment[]) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private persistComments(comments: BlogComment[]): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    try {
-      localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(comments));
-    } catch {
-      // Ігноруємо помилки сховища
-    }
   }
 }

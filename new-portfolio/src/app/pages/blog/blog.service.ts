@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Injectable, OnDestroy, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { BLOG_POSTS } from './blog.data';
 import { BlogCategory, BlogPost } from './blog.model';
@@ -15,7 +15,7 @@ export interface BlogCategoryOption {
 @Injectable({
   providedIn: 'root',
 })
-export class BlogService {
+export class BlogService implements OnDestroy {
   private readonly storage: BlogStorageAdapter = new LocalStorageAdapter(
     BLOG_POSTS
   );
@@ -29,6 +29,10 @@ export class BlogService {
   readonly searchQuery = signal<string>('');
   readonly activePost = signal<BlogPost | null>(null);
   readonly editingPostId = signal<number | string | null>(null);
+
+  // Збережений стан overflow до блокування модалкою
+  private previousBodyOverflow: string | null = null;
+  private isBodyScrollLocked = false;
 
   // 3. Довідник категорій для кнопок-пігулок
   readonly categories: BlogCategoryOption[] = [
@@ -76,6 +80,10 @@ export class BlogService {
 
   constructor() {
     void this.initFromStorage();
+  }
+
+  ngOnDestroy(): void {
+    this.unlockBodyScroll();
   }
 
   async initFromStorage(): Promise<void> {
@@ -170,13 +178,13 @@ export class BlogService {
   openPost(post: BlogPost): void {
     this.editingPostId.set(null);
     this.activePost.set(post);
-    this.lockBodyScroll(true);
+    this.lockBodyScroll();
   }
 
   closePost(): void {
     this.editingPostId.set(null);
     this.activePost.set(null);
-    this.lockBodyScroll(false);
+    this.unlockBodyScroll();
   }
 
   startEditPost(postId: number | string): void {
@@ -247,9 +255,21 @@ export class BlogService {
     }
   }
 
-  private lockBodyScroll(locked: boolean): void {
-    if (typeof document !== 'undefined') {
-      document.body.style.overflow = locked ? 'hidden' : '';
+  private lockBodyScroll(): void {
+    if (typeof document === 'undefined' || this.isBodyScrollLocked) {
+      return;
     }
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    this.isBodyScrollLocked = true;
+  }
+
+  private unlockBodyScroll(): void {
+    if (typeof document === 'undefined' || !this.isBodyScrollLocked) {
+      return;
+    }
+    document.body.style.overflow = this.previousBodyOverflow ?? '';
+    this.previousBodyOverflow = null;
+    this.isBodyScrollLocked = false;
   }
 }

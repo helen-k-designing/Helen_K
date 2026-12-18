@@ -67,10 +67,12 @@
     @for (comment of comments(); track comment.id) {
       <article class="comment-item">
         <div class="comment-meta">
-          <strong class="comment-author">{{ comment.authorName }}</strong>
-          @if (comment.authorRole === 'admin') {
-            <span class="comment-role-badge">Адмін</span>
-          }
+          <div class="comment-author-wrap">
+            <strong class="comment-author">{{ comment.authorName }}</strong>
+            @if (comment.authorRole === 'admin') {
+              <span class="comment-role-badge">Адмін</span>
+            }
+          </div>
           <span
             class="comment-date"
             [attr.datetime]="comment.createdAt"

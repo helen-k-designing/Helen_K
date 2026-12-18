@@ -4,20 +4,22 @@
   (mouseenter)="isHovered.set(true)"
   (mouseleave)="isHovered.set(false)"
   (focusin)="isHovered.set(true)"
-  (focusout)="isHovered.set(false)">
+  (focusout)="onFocusOut($event)">
   <h2 [id]="'slider-title-' + project().id" class="slider-title">
     {{ project().title }}
   </h2>
 
   @if (currentSlide(); as slide) {
     <div class="main-view-wrapper">
-      <button
-        type="button"
-        class="nav-btn prev-btn"
-        aria-label="Попередній кадр"
-        (click)="prev()">
-        ❮
-      </button>
+      @if (slides().length > 1) {
+        <button
+          type="button"
+          class="nav-btn prev-btn"
+          aria-label="Попередній кадр"
+          (click)="prev()">
+          ❮
+        </button>
+      }
 
       <div class="main-view">
         <button
@@ -54,27 +56,34 @@
           @default {
             <img
               class="main-photo main-photo--zoomable"
+              role="button"
+              tabindex="0"
               [src]="slide.src"
               [alt]="slide.alt"
+              [attr.aria-label]="'Відкрити фото на весь екран: ' + slide.alt"
               [attr.loading]="isFirstProject() && activeIndex() === 0 ? 'eager' : 'lazy'"
               decoding="async"
               (click)="openFullscreen()"
+              (keydown.enter)="openFullscreen()"
+              (keydown.space)="$event.preventDefault(); openFullscreen()"
             />
           }
         }
       </div>
 
-      <button
-        type="button"
-        class="nav-btn next-btn"
-        aria-label="Наступний кадр"
-        (click)="next()">
-        ❯
-      </button>
+      @if (slides().length > 1) {
+        <button
+          type="button"
+          class="nav-btn next-btn"
+          aria-label="Наступний кадр"
+          (click)="next()">
+          ❯
+        </button>
+      }
     </div>
 
-    <div class="thumbnails-list" role="list" aria-label="Мініатюри проєкту {{ project().title }}">
-      @for (thumb of slides(); track thumb.src + '-' + $index; let i = $index) {
+    <div class="thumbnails-list" aria-label="Мініатюри проєкту {{ project().title }}">
+      @for (thumb of slides(); track thumb.src + '-' + (thumb.type ?? '') + '-' + $index; let i = $index) {
         <button
           type="button"
           class="thumb-btn"
@@ -89,7 +98,7 @@
             [attr.loading]="isFirstProject() && i < 4 ? 'eager' : 'lazy'"
             decoding="async"
           />
-          @if (thumb.type === 'youtube' || thumb.type === 'video' || thumb.src.includes('youtu')) {
+          @if (isVideoSlide(thumb)) {
             <span class="thumb-video-indicator" aria-hidden="true">▶</span>
           }
         </button>
