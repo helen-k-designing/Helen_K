@@ -1,11 +1,11 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, ViewportScroller } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BlogService } from './blog.service';
 import { BlogPost } from './blog.model';
 import { UserProfile } from '../../user-profile/user-profile';
 import { PostCommentsComponent } from './auth/comments/post-comments/post-comments';
-import { AuthService } from './auth/auth.service';
+import { HttpAuthService } from '../../core/auth/http-auth.service';
 import { AuthModalComponent } from './auth/auth-modal.component';
 import { DeveloperPanelComponent } from './auth/developer-panel.component';
 
@@ -33,9 +33,12 @@ export class BlogComponent implements OnInit {
   private readonly viewportScroller = inject(ViewportScroller);
   private readonly destroyRef = inject(DestroyRef);
   readonly blogService = inject(BlogService);
-  readonly authService = inject(AuthService);
+  readonly httpAuth = inject(HttpAuthService);
 
-  // Локальний стан форми редагування поста для адміна
+  readonly isProfileModalOpen = signal(false);
+
+  readonly canManagePosts = computed(() => this.httpAuth.canManagePosts());
+
   readonly editTitle = signal('');
   readonly editExcerpt = signal('');
   readonly editCategory = signal<string>('frontend');
@@ -51,9 +54,21 @@ export class BlogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Гарантуємо, що при відкритті сторінки блогу скрол зверху
     this.viewportScroller.scrollToPosition([0, 0]);
     window.scrollTo(0, 0);
+  }
+
+  openProfileModal(): void {
+    this.isProfileModalOpen.set(true);
+  }
+
+  closeProfileModal(): void {
+    this.isProfileModalOpen.set(false);
+  }
+
+  logout(): void {
+    this.isProfileModalOpen.set(false);
+    this.httpAuth.logout().subscribe({ error: () => {} });
   }
 
   onLikeClick(event: Event, postId: number | string): void {
@@ -62,7 +77,7 @@ export class BlogComponent implements OnInit {
   }
 
   beginEdit(post: BlogPost): void {
-    if (!this.authService.isAdmin()) {
+    if (!this.canManagePosts()) {
       return;
     }
     this.editTitle.set(post.title);
@@ -74,7 +89,7 @@ export class BlogComponent implements OnInit {
   }
 
   saveEdit(postId: number | string): void {
-    if (!this.authService.isAdmin()) {
+    if (!this.canManagePosts()) {
       return;
     }
     this.blogService.updatePost(postId, {
@@ -87,7 +102,7 @@ export class BlogComponent implements OnInit {
   }
 
   removePost(postId: number | string): void {
-    if (!this.authService.isAdmin()) {
+    if (!this.canManagePosts()) {
       return;
     }
     this.blogService.deletePost(postId);

@@ -137,7 +137,16 @@
   border-color: #d7aaff;
 }
 
+.date-trigger-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
 .date-trigger-btn {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   display: flex;
   align-items: center;
@@ -168,28 +177,41 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  flex-shrink: 0;
 }
 
 .date-clear-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  background: rgba(255, 255, 255, 0.14);
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid rgba(215, 170, 255, 0.28);
+  border-radius: 12px;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
+  cursor: pointer;
+  outline: none !important;
 }
 
 .date-clear-btn:hover {
   background: rgba(215, 170, 255, 0.35);
+  border-color: #d7aaff;
 }
 
 .profile-error {
   margin: 0;
   font-size: 0.85rem;
   color: #fda4af;
+}
+
+.profile-success {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #86efac;
 }
 
 .profile-actions {
@@ -221,6 +243,12 @@
   color: #ffffff;
 }
 
+.profile-save-btn:disabled,
+.profile-cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 576px) {
   .profile-header-top {
     flex-direction: column;
@@ -233,5 +261,9 @@
 
   .profile-modal {
     padding: 1.15rem;
+  }
+
+  .date-trigger-row {
+    flex-wrap: wrap;
   }
 }

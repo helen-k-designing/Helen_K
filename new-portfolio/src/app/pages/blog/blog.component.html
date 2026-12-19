@@ -37,34 +37,34 @@
         </div>
 
         <div class="auth-status-bar">
-          @if (authService.currentUser(); as user) {
+          @if (httpAuth.currentUser(); as user) {
             <button
               type="button"
               class="user-chip"
               title="Редагувати профіль"
-              (click)="authService.openProfileModal()">
+              (click)="openProfileModal()">
               {{ user.name }}
-              @if (user.role === 'admin') {
-                <span class="role-badge">Адмін</span>
+              @if (user.role === 'admin' || user.role === 'developer') {
+                <span class="role-badge">{{ user.role === 'developer' ? 'Dev' : 'Адмін' }}</span>
               }
             </button>
             <button
               type="button"
               class="pill-btn ghost-btn"
-              (click)="authService.logout()">
+              (click)="logout()">
               Вийти
             </button>
           } @else {
             <button
               type="button"
               class="pill-btn"
-              (click)="authService.openModal('login')">
+              (click)="httpAuth.openModal('login')">
               Увійти
             </button>
             <button
               type="button"
               class="pill-btn active"
-              (click)="authService.openModal('register')">
+              (click)="httpAuth.openModal('register')">
               Реєстрація
             </button>
           }
@@ -159,7 +159,7 @@
           </button>
         </div>
 
-        @if (authService.isAdmin() && blogService.editingPostId() !== post.id) {
+        @if (canManagePosts() && blogService.editingPostId() !== post.id) {
           <div class="admin-toolbar">
             <button
               type="button"
@@ -176,7 +176,7 @@
           </div>
         }
 
-        @if (authService.isAdmin() && blogService.editingPostId() === post.id) {
+        @if (canManagePosts() && blogService.editingPostId() === post.id) {
           <form class="admin-edit-form" (ngSubmit)="saveEdit(post.id)">
             <h3 class="admin-form-title">Редагування публікації</h3>
 
@@ -280,5 +280,10 @@
   <app-auth-modal />
 
   <!-- Модальне вікно профілю користувача -->
-  <app-user-profile />
+  @if (isProfileModalOpen() && httpAuth.currentUser()) {
+    <app-user-profile
+      (closed)="closeProfileModal()"
+      (saved)="closeProfileModal()"
+    />
+  }
 </section>

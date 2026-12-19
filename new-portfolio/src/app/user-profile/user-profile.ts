@@ -1,8 +1,9 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../pages/blog/auth/auth.service';
-import { UserRole } from '../pages/blog/blog.model';
+import { finalize } from 'rxjs';
+import { HttpAuthService } from '../core/auth/http-auth.service';
+import { UserRole } from '../core/auth/auth.models';
 
 interface CalendarDayCell {
   isoDate: string;
@@ -42,17 +43,23 @@ const WEEKDAYS_UA = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './user-profile.html',
-  styleUrls: ['./user-profile.css',
-    './violet-calendar.css'],
+  styleUrls: ['./user-profile.css', './violet-calendar.css'],
 })
 export class UserProfile {
-  readonly authService = inject(AuthService);
+  readonly httpAuth = inject(HttpAuthService);
+  readonly currentUser = this.httpAuth.currentUser;
+
+
+  readonly closed = output<void>();
+  readonly saved = output<void>();
 
   readonly firstName = signal('');
   readonly lastName = signal('');
   readonly birthDate = signal('');
   readonly bio = signal('');
   readonly errorMessage = signal<string | null>(null);
+  readonly successMessage = signal<string | null>(null);
+  readonly isSaving = signal(false);
 
   readonly isCalendarOpen = signal(false);
   readonly viewYear = signal(1995);
@@ -129,21 +136,18 @@ export class UserProfile {
 
   constructor() {
     effect(() => {
-      const isOpen = this.authService.isProfileModalOpen();
-      const user = this.authService.currentUser();
+      const user = this.httpAuth.currentUser();
+      if (!user) return;
 
-      if (isOpen && user) {
-        const parts = (user.name ?? '').trim().split(/\s+/).filter(Boolean);
-        this.firstName.set(user.firstName ?? parts[0] ?? '');
-        this.lastName.set(
-          user.lastName ?? (parts.length > 1 ? parts.slice(1).join(' ') : '')
-        );
-        this.birthDate.set(user.birthDate ?? '');
-        this.bio.set(user.bio ?? '');
-        this.errorMessage.set(null);
-        this.isCalendarOpen.set(false);
-        this.syncCalendarViewFromBirthDate(user.birthDate);
-      }
+      const parts = (user.name ?? '').trim().split(/\s+/).filter(Boolean);
+      this.firstName.set(user.firstName ?? parts[0] ?? '');
+      this.lastName.set(
+        user.lastName ?? (parts.length > 1 ? parts.slice(1).join(' ') : '')
+      );
+      this.birthDate.set(user.birthDate ?? '');
+      this.bio.set(user.bio ?? '');
+      this.errorMessage.set(null);
+      this.syncCalendarViewFromBirthDate(user.birthDate);
     });
   }
 
@@ -204,16 +208,35 @@ export class UserProfile {
   }
 
   onSubmit(): void {
-    const result = this.authService.updateProfile({
-      firstName: this.firstName(),
-      lastName: this.lastName(),
-      birthDate: this.birthDate(),
-      bio: this.bio(),
-    });
+    if (this.isSaving()) return;
 
-    if (!result.ok) {
-      this.errorMessage.set(result.error ?? 'Не вдалося зберегти профіль.');
-    }
+    this.isSaving.set(true);
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+
+    this.httpAuth
+      .updateProfile({
+        firstName: this.firstName().trim(),
+        lastName: this.lastName().trim(),
+        birthDate: this.birthDate() || undefined,
+        bio: this.bio().trim() || undefined,
+      })
+      .pipe(finalize(() => this.isSaving.set(false)))
+      .subscribe({
+        next: () => {
+          this.successMessage.set('Профіль оновлено.');
+          this.saved.emit();
+        },
+        error: (err) => {
+          this.errorMessage.set(
+            err?.error?.message || err?.message || 'Не вдалося зберегти профіль.'
+          );
+        },
+      });
+  }
+
+  close(): void {
+    this.closed.emit();
   }
 
   private syncCalendarViewFromBirthDate(birthDate?: string): void {

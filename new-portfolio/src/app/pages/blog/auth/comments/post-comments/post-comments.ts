@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../../auth/auth.service';
+import { HttpAuthService } from '../../../../../core/auth/http-auth.service';
 import { CommentsService } from '../comments.service';
 
 @Component({
@@ -12,22 +12,26 @@ import { CommentsService } from '../comments.service';
 })
 export class PostCommentsComponent {
   readonly postId = input.required<number | string>();
-  readonly authService = inject(AuthService);
+  readonly httpAuth = inject(HttpAuthService);
+
   private readonly commentsService = inject(CommentsService);
 
   readonly commentText = signal('');
   readonly errorMessage = signal<string | null>(null);
   readonly submittedNotice = signal(false);
+  readonly isSubmitting = signal(false);
 
   readonly comments = computed(() =>
     this.commentsService.commentsForPost(this.postId())()
   );
 
   onSubmit(): void {
+    if (this.isSubmitting()) return;
+
     this.errorMessage.set(null);
     this.submittedNotice.set(false);
 
-    const user = this.authService.currentUser();
+    const user = this.httpAuth.currentUser();
     if (!user) {
       this.errorMessage.set('Увійдіть або зареєструйтеся, щоб залишити коментар.');
       return;
@@ -39,20 +43,27 @@ export class PostCommentsComponent {
       return;
     }
 
-    const added = this.commentsService.addComment(
-      this.postId(),
-      user.name,
-      text,
-      user.role
-    );
+    this.isSubmitting.set(true);
 
-    if (!added) {
-      this.errorMessage.set('Не вдалося опублікувати коментар.');
-      return;
+    try {
+      const authorRole = user.role === 'guest' ? undefined : user.role;
+      const added = this.commentsService.addComment(
+        this.postId(),
+        user.name,
+        text,
+        authorRole
+      );
+
+      if (!added) {
+        this.errorMessage.set('Не вдалося опублікувати коментар.');
+        return;
+      }
+
+      this.commentText.set('');
+      this.submittedNotice.set(true);
+    } finally {
+      this.isSubmitting.set(false);
     }
-
-    this.commentText.set('');
-    this.submittedNotice.set(true);
   }
 
   formatRelativeTime(isoString: string): string {

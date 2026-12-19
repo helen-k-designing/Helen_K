@@ -1,5 +1,5 @@
-@if (authService.isProfileModalOpen() && authService.currentUser(); as user) {
-  <div class="profile-backdrop" (click)="authService.closeProfileModal()">
+@if (currentUser(); as user) {
+  <div class="profile-backdrop" (click)="close()">
     <div
       class="profile-modal"
       role="dialog"
@@ -10,7 +10,7 @@
         type="button"
         class="profile-close-btn"
         aria-label="Закрити вікно профілю"
-        (click)="authService.closeProfileModal()">
+        (click)="close()">
         ✕
       </button>
 
@@ -53,31 +53,35 @@
         </div>
 
         <div class="profile-field date-picker-container">
-          <label id="profile-birth-date-label" for="profile-birth-date-trigger">
-            Дата народження
-          </label>
+          <span id="profile-birth-date-label">Дата народження</span>
 
-          <button
-            id="profile-birth-date-trigger"
-            name="birthDateTrigger"
-            type="button"
-            class="date-trigger-btn"
-            [class.has-value]="!!birthDate()"
-            [attr.aria-expanded]="isCalendarOpen()"
-            (click)="toggleCalendar()">
-            <span>{{ formattedBirthDate() }}</span>
-            <span class="date-trigger-actions">
-              @if (birthDate()) {
-                <span
-                  class="date-clear-btn"
-                  title="Очистити дату"
-                  (click)="clearBirthDate($event)">
-                  ✕
-                </span>
-              }
-              <span class="date-icon">📅</span>
-            </span>
-          </button>
+          <div class="date-trigger-row">
+            <button
+              id="profile-birth-date-trigger"
+              name="birthDateTrigger"
+              type="button"
+              class="date-trigger-btn"
+              [class.has-value]="!!birthDate()"
+              [attr.aria-expanded]="isCalendarOpen()"
+              [attr.aria-labelledby]="'profile-birth-date-label profile-birth-date-trigger'"
+              (click)="toggleCalendar()">
+              <span>{{ formattedBirthDate() }}</span>
+              <span class="date-trigger-actions">
+                <span class="date-icon">📅</span>
+              </span>
+            </button>
+
+            @if (birthDate()) {
+              <button
+                type="button"
+                class="date-clear-btn"
+                aria-label="Очистити дату"
+                title="Очистити дату"
+                (click)="clearBirthDate($event)">
+                ✕
+              </button>
+            }
+          </div>
         </div>
 
         <label class="profile-field" for="profile-bio">
@@ -95,12 +99,19 @@
           <p class="profile-error" role="alert">{{ errorMessage() }}</p>
         }
 
+        @if (successMessage()) {
+          <p class="profile-success" role="status">{{ successMessage() }}</p>
+        }
+
         <div class="profile-actions">
-          <button type="submit" class="profile-save-btn">Зберегти профіль</button>
+          <button type="submit" class="profile-save-btn" [disabled]="isSaving()">
+            {{ isSaving() ? 'Збереження...' : 'Зберегти профіль' }}
+          </button>
           <button
             type="button"
             class="profile-cancel-btn"
-            (click)="authService.closeProfileModal()">
+            [disabled]="isSaving()"
+            (click)="close()">
             Скасувати
           </button>
         </div>

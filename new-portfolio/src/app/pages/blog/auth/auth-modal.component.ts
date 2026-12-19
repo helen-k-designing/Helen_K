@@ -1,21 +1,26 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from './auth.service';
+import { finalize } from 'rxjs';
+import { HttpAuthService } from '../../../core/auth/http-auth.service';
 
 @Component({
   selector: 'app-auth-modal',
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    @if (authService.authModalMode(); as mode) {
-      <div class="auth-backdrop" (click)="authService.closeModal()">
+    @if (authModalMode(); as mode) {
+      <div
+        class="auth-backdrop"
+        (click)="closeModal()"
+        (keydown.escape)="closeModal()">
         <div class="auth-card" (click)="$event.stopPropagation()">
           <button
             type="button"
             class="auth-close"
             aria-label="Закрити вікно"
-            (click)="authService.closeModal()">
+            [disabled]="isSubmitting()"
+            (click)="closeModal()">
             ✕
           </button>
 
@@ -24,6 +29,7 @@ import { AuthService } from './auth.service';
               type="button"
               class="auth-tab"
               [class.active]="mode === 'login'"
+              [disabled]="isSubmitting()"
               (click)="switchMode('login')">
               Вхід
             </button>
@@ -31,6 +37,7 @@ import { AuthService } from './auth.service';
               type="button"
               class="auth-tab"
               [class.active]="mode === 'register'"
+              [disabled]="isSubmitting()"
               (click)="switchMode('register')">
               Реєстрація
             </button>
@@ -47,6 +54,7 @@ import { AuthService } from './auth.service';
                   placeholder="Як до вас звертатися?"
                   [ngModel]="name()"
                   (ngModelChange)="name.set($event)"
+                  [disabled]="isSubmitting()"
                   required />
               </label>
             }
@@ -60,6 +68,7 @@ import { AuthService } from './auth.service';
                 placeholder="name@example.com"
                 [ngModel]="email()"
                 (ngModelChange)="email.set($event)"
+                [disabled]="isSubmitting()"
                 required />
             </label>
 
@@ -73,6 +82,7 @@ import { AuthService } from './auth.service';
                   placeholder="Введіть пароль"
                   [ngModel]="password()"
                   (ngModelChange)="password.set($event)"
+                  [disabled]="isSubmitting()"
                   required />
                 <button
                   type="button"
@@ -107,6 +117,7 @@ import { AuthService } from './auth.service';
                     placeholder="Введіть пароль ще раз"
                     [ngModel]="confirmPassword()"
                     (ngModelChange)="confirmPassword.set($event)"
+                    [disabled]="isSubmitting()"
                     required />
                   <button
                     type="button"
@@ -132,11 +143,15 @@ import { AuthService } from './auth.service';
             }
 
             @if (errorMessage()) {
-              <p class="auth-error">{{ errorMessage() }}</p>
+              <p class="auth-error" role="alert">{{ errorMessage() }}</p>
             }
 
-            <button type="submit" class="auth-submit">
-              {{ mode === 'login' ? 'Увійти' : 'Створити акаунт' }}
+            <button type="submit" class="auth-submit" [disabled]="isSubmitting()">
+              @if (isSubmitting()) {
+                {{ mode === 'login' ? 'Вхід...' : 'Створення...' }}
+              } @else {
+                {{ mode === 'login' ? 'Увійти' : 'Створити акаунт' }}
+              }
             </button>
           </form>
         </div>
@@ -296,28 +311,49 @@ import { AuthService } from './auth.service';
       cursor: pointer;
       outline: none !important;
     }
+
+    .auth-submit:disabled,
+    .auth-tab:disabled,
+    .auth-close:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   `],
 })
 export class AuthModalComponent {
-  readonly authService = inject(AuthService);
+  private readonly httpAuth = inject(HttpAuthService);
 
+  readonly authModalMode = this.httpAuth.authModalMode;
   readonly name = signal('');
   readonly email = signal('');
   readonly password = signal('');
   readonly confirmPassword = signal('');
   readonly showPassword = signal(false);
   readonly showConfirmPassword = signal(false);
+  readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
+
+  openModal(mode: 'login' | 'register'): void {
+    this.errorMessage.set(null);
+    this.httpAuth.openModal(mode);
+  }
+
+  closeModal(): void {
+    if (this.isSubmitting()) return;
+    this.httpAuth.closeModal();
+  }
 
   switchMode(mode: 'login' | 'register'): void {
     this.errorMessage.set(null);
     this.confirmPassword.set('');
     this.showPassword.set(false);
     this.showConfirmPassword.set(false);
-    this.authService.openModal(mode);
+    this.openModal(mode);
   }
 
   submit(mode: 'login' | 'register'): void {
+    if (this.isSubmitting()) return;
+
     this.errorMessage.set(null);
 
     if (mode === 'register' && this.password() !== this.confirmPassword()) {
@@ -325,21 +361,29 @@ export class AuthModalComponent {
       return;
     }
 
-    const result =
+    this.isSubmitting.set(true);
+
+    const request$ =
       mode === 'login'
-        ? this.authService.login(this.email(), this.password())
-        : this.authService.register(this.name(), this.email(), this.password());
+        ? this.httpAuth.login(this.email(), this.password())
+        : this.httpAuth.register(this.name(), this.email(), this.password());
 
-    if (!result.ok) {
-      this.errorMessage.set(result.error ?? 'Помилка автентифікації.');
-      return;
-    }
-
-    this.name.set('');
-    this.email.set('');
-    this.password.set('');
-    this.confirmPassword.set('');
-    this.showPassword.set(false);
-    this.showConfirmPassword.set(false);
+    request$
+      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .subscribe({
+        next: () => {
+          this.name.set('');
+          this.email.set('');
+          this.password.set('');
+          this.confirmPassword.set('');
+          this.showPassword.set(false);
+          this.showConfirmPassword.set(false);
+          this.isSubmitting.set(false);
+          this.httpAuth.closeModal();
+        },
+        error: (err) => {
+          this.errorMessage.set(err?.message || 'Помилка автентифікації.');
+        },
+      });
   }
 }

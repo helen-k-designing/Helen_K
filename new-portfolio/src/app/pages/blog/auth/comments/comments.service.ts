@@ -1,7 +1,9 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { BlogComment, UserRole } from '../../blog.model';
+import { BlogComment } from '../../blog.model';
+import { UserRole } from '../../../../core/auth/auth.models';
 
 const STORAGE_KEY = 'helen_k_blog_comments_v1';
+const CLEARED_FLAG_KEY = 'helen_k_blog_comments_cleared_v1';
 
 const INITIAL_COMMENTS: BlogComment[] = [
   {
@@ -32,7 +34,9 @@ export class CommentsService {
     postId: number | string,
     authorName: string,
     text: string,
-    authorRole: Exclude<UserRole, 'guest'> = 'user'
+    authorRole: Exclude<UserRole, 'guest'> = 'user',
+    idGenerator: () => string = () =>
+      `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
   ): boolean {
     const cleanAuthor = authorName.trim();
     const cleanText = text.trim();
@@ -42,7 +46,7 @@ export class CommentsService {
     }
 
     const newComment: BlogComment = {
-      id: `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      id: idGenerator(),
       postId,
       authorName: cleanAuthor,
       authorRole,
@@ -52,6 +56,7 @@ export class CommentsService {
 
     this.commentsSignal.update((current) => {
       const updated = [newComment, ...current];
+      this.clearFlag(CLEARED_FLAG_KEY);
       this.saveToStorage(updated);
       return updated;
     });
@@ -61,7 +66,15 @@ export class CommentsService {
 
   clearAll(): void {
     this.commentsSignal.set([]);
-    this.removeStorage();
+    this.removeStorage(STORAGE_KEY);
+    this.setFlag(CLEARED_FLAG_KEY);
+  }
+
+  resetToInitial(): void {
+    const seeded = [...INITIAL_COMMENTS];
+    this.commentsSignal.set(seeded);
+    this.clearFlag(CLEARED_FLAG_KEY);
+    this.saveToStorage(seeded);
   }
 
   private normalizeComment(raw: unknown): BlogComment | null {
@@ -114,15 +127,22 @@ export class CommentsService {
     if (typeof localStorage === 'undefined') {
       return [...INITIAL_COMMENTS];
     }
+
     try {
+      if (localStorage.getItem(CLEARED_FLAG_KEY) === '1') {
+        return [];
+      }
+
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         return [...INITIAL_COMMENTS];
       }
+
       const parsed: unknown = JSON.parse(raw);
       if (!Array.isArray(parsed)) {
         return [...INITIAL_COMMENTS];
       }
+
       const normalized = parsed
         .map((entry) => this.normalizeComment(entry))
         .filter((entry): entry is BlogComment => entry !== null);
@@ -144,12 +164,34 @@ export class CommentsService {
     }
   }
 
-  private removeStorage(): void {
+  private removeStorage(key: string): void {
     if (typeof localStorage === 'undefined') {
       return;
     }
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(key);
+    } catch {
+      // Ігноруємо помилки сховища
+    }
+  }
+
+  private setFlag(key: string): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      localStorage.setItem(key, '1');
+    } catch {
+      // Ігноруємо помилки сховища
+    }
+  }
+
+  private clearFlag(key: string): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      localStorage.removeItem(key);
     } catch {
       // Ігноруємо помилки сховища
     }

@@ -4,7 +4,7 @@
     <h2>Коментарі ({{ comments().length }})</h2>
   </header>
 
-  @if (authService.currentUser(); as user) {
+  @if (httpAuth.currentUser(); as user) {
     <form class="comment-form" (ngSubmit)="onSubmit()" novalidate>
       <div class="form-field">
         <label for="comment-author">Ім’я</label>
@@ -13,6 +13,7 @@
           name="authorName"
           type="text"
           [ngModel]="user.name"
+          [ngModelOptions]="{ standalone: true }"
           readonly
           maxlength="60"
         />
@@ -26,6 +27,7 @@
           rows="4"
           [ngModel]="commentText()"
           (ngModelChange)="commentText.set($event)"
+          [disabled]="isSubmitting()"
           placeholder="Поділіться думками, запитаннями чи власним досвідом..."
           maxlength="1000"
         ></textarea>
@@ -40,7 +42,12 @@
       }
 
       <div class="form-actions">
-        <button type="submit" class="comment-submit-btn">Опублікувати</button>
+        <button
+          type="submit"
+          class="comment-submit-btn"
+          [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Публікація...' : 'Опублікувати' }}
+        </button>
       </div>
     </form>
   } @else {
@@ -50,13 +57,13 @@
         <button
           type="button"
           class="comment-submit-btn"
-          (click)="authService.openModal('login')">
+          (click)="httpAuth.openModal('login')">
           Увійти
         </button>
         <button
           type="button"
           class="comment-submit-btn"
-          (click)="authService.openModal('register')">
+          (click)="httpAuth.openModal('register')">
           Зареєструватися
         </button>
       </div>
@@ -69,8 +76,12 @@
         <div class="comment-meta">
           <div class="comment-author-wrap">
             <strong class="comment-author">{{ comment.authorName }}</strong>
-            @if (comment.authorRole === 'admin') {
-              <span class="comment-role-badge">Адмін</span>
+            @if (comment.authorRole === 'admin' || comment.authorRole === 'developer') {
+              <span
+                class="comment-role-badge"
+                [class.comment-role-badge--dev]="comment.authorRole === 'developer'">
+                {{ comment.authorRole === 'developer' ? 'Dev' : 'Адмін' }}
+              </span>
             }
           </div>
           <span
